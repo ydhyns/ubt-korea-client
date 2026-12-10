@@ -11,6 +11,36 @@
   <link rel="apple-touch-icon" href="img/logo_yskr.png">
 </head>
 <body>
+<div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
+  <h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
+  <p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
+    Halaman ini hanya dapat diakses melalui aplikasi resmi <b>YSKR UBT EPS-TOPIK</b>.
+  </p>
+  <p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
+    <b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
+  </p>
+</div>
+
+<script>
+  (function() {
+    // 1. Deteksi APK Android Anda yang sudah terinstal (tanpa perlu rebuild)
+    const isApkAndroid = typeof window.AndroidApp !== "undefined";
+
+    // 2. Deteksi PWA iPhone yang sudah dipasang di Layar Utama (Home Screen)
+    const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    const isPwaIphone = isIos && isStandalone;
+
+    // Jika dibuka dari browser biasa, kunci tampilan aplikasi
+    if (!isApkAndroid && !isPwaIphone) {
+      document.addEventListener("DOMContentLoaded", function() {
+        const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
+        document.body.innerHTML = pesanBlokir;
+        document.getElementById("layar-blokir").style.display = "block";
+      });
+    }
+  })();
+</script>
 
   <!-- =========================================================
        LAYAR 1: GERBANG LOGIN (#view-login)
