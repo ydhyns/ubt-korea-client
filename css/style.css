@@ -933,3 +933,81 @@ u {
   gap: 8px;
   margin-top: 16px;
 }
+
+/* =========================================================
+   FITUR ZOOM GAMBAR SOAL & OPSI (#modal-zoom)
+   ========================================================= */
+.soal-gambar-wrap {
+  cursor: zoom-in;
+}
+
+.soal-gambar-wrap::after {
+  content: "🔍 Ketuk gambar untuk memperbesar";
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.opsi-card-img {
+  position: relative;
+}
+
+.btn-zoom-opsi {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+  cursor: zoom-in;
+  z-index: 2;
+}
+
+.zoom-box {
+  width: 100%;
+  max-width: 520px;
+  height: 82vh;
+  background: #0F172A;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.zoom-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--primary);
+}
+
+.zoom-scroll-area {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+}
+
+#zoom-img-target {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: width 0.2s ease;
+  cursor: zoom-in;
+}
+
+#zoom-img-target.zoomed {
+  width: 190%;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
