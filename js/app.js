@@ -1008,3 +1008,37 @@ function tampilkanModalKonfirmasi(judul, pesan, onYa) {
   document.getElementById("modal-alert").classList.remove("hidden");
 }
 
+/* =========================================================
+   UTILITAS MODAL ZOOM GAMBAR
+   ========================================================= */
+function bukaModalZoom(srcUrl) {
+  const imgTarget = document.getElementById("zoom-img-target");
+  const btnToggle = document.getElementById("btn-zoom-toggle");
+  const scrollArea = document.getElementById("zoom-scroll-area");
+
+  imgTarget.src = srcUrl;
+  imgTarget.classList.remove("zoomed");
+  btnToggle.innerText = "🔍 Perbesar 2x";
+  scrollArea.scrollTop = 0;
+  scrollArea.scrollLeft = 0;
+
+  document.getElementById("modal-zoom").classList.remove("hidden");
+}
+
+function togglePerbesaranZoom() {
+  const imgTarget = document.getElementById("zoom-img-target");
+  const btnToggle = document.getElementById("btn-zoom-toggle");
+  const scrollArea = document.getElementById("zoom-scroll-area");
+
+  const aktifZoom = imgTarget.classList.toggle("zoomed");
+  btnToggle.innerText = aktifZoom ? "🔍 Ukuran Normal" : "🔍 Perbesar 2x";
+
+  if (aktifZoom) {
+    scrollArea.style.alignItems = "flex-start";
+    scrollArea.style.justifyContent = "flex-start";
+  } else {
+    scrollArea.style.alignItems = "center";
+    scrollArea.style.justifyContent = "center";
+  }
+}
+
