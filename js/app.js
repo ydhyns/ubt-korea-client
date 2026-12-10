@@ -1,7 +1,7 @@
 /* =========================================================
    KONFIGURASI UTAMA SERVER API (GOOGLE APPS SCRIPT)
    ========================================================= */
-const API_URL = "https://script.google.com/macros/s/AKfycbzi2UxqHU0Vo_KnWZUkgR3TAcBnoD1Hj_FIGYbWluA4AcW7S4wRjuMECinGVN-H5AwJ/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzhfyoIovAHT967k99FEZBasatKeBQwQtRT4jDOvwXj0TdHCIonGj5iJSvXDOO9ULWqjw/exec";
 
 /* =========================================================
    STATE GLOBAL APLIKASI
