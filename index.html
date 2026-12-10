@@ -2,50 +2,289 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YSKR - UBT</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 20px;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 28px 24px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-    }
-    .badge {
-      display: inline-block;
-      background: #065f46;
-      color: #6ee7b7;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-      letter-spacing: 0.5px;
-    }
-    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: 1px; }
-    p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>YSKR UBT EPS-TOPIK</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="card">
-    <div class="badge">● SERVER AKTIF</div>
-    <h1>yskr-ubt</h1>
-    <p>Sistem Simulasi UBT EPS-TOPIK sedang dalam tahap penyiapan modul ujian.</p>
+
+  <!-- =========================================================
+       LAYAR 1: GERBANG LOGIN (#view-login)
+       ========================================================= -->
+  <section id="view-login" class="view active">
+    <div class="login-wrapper">
+      <div class="card login-card">
+        <img src="img/logo_yskr.png" alt="Logo YSKR UBT" class="login-logo">
+        <h1 class="app-title">YSKR UBT EPS-TOPIK</h1>
+        <p class="app-subtitle">Simulasi Ujian Berbasis Tablet (UBT)</p>
+
+        <form id="form-login" autocomplete="off">
+          <div class="form-group">
+            <label for="input-username">Username Peserta</label>
+            <input type="text" id="input-username" placeholder="Masukkan username" required>
+          </div>
+
+          <div class="form-group">
+            <label for="input-password">Kata Sandi</label>
+            <div class="password-box">
+              <input type="password" id="input-password" placeholder="Masukkan password" required>
+              <button type="button" id="btn-toggle-pass" class="btn-icon" aria-label="Lihat Sandi">👁</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert alert-danger hidden"></div>
+
+          <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+            MASUK UJIAN
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <button type="button" id="btn-keluar-login" class="btn btn-outline btn-block">
+            Keluar Aplikasi
+          </button>
+          <p class="security-note">
+            Layar dilindungi anti-tangkapan layar. Dilarang berpindah aplikasi saat ujian berlangsung.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 2: DASHBOARD PAKET UJIAN (#view-dashboard)
+       ========================================================= -->
+  <section id="view-dashboard" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <strong>YSKR UBT</strong>
+        <span id="dash-nama-siswa" class="sub-text">Peserta</span>
+      </div>
+      <button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
+    </header>
+
+    <main class="container">
+      <div class="card profile-banner">
+        <div>
+          <div class="label-sm">ID Peserta</div>
+          <strong id="dash-username">-</strong>
+        </div>
+        <div class="text-right">
+          <div class="label-sm">Standar Ujian</div>
+          <span class="badge badge-read">40 Soal • 50 Menit</span>
+        </div>
+      </div>
+
+      <div id="banner-antrean" class="alert alert-warning hidden">
+        <span>Ada hasil ujian yang belum terkirim ke server.</span>
+        <button type="button" id="btn-kirim-antrean" class="btn btn-sm btn-primary">Kirim Sekarang</button>
+      </div>
+
+      <div class="section-header">
+        <h2>Daftar Paket Ujian</h2>
+        <button type="button" id="btn-refresh-katalog" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
+      </div>
+
+      <div id="list-paket" class="paket-list">
+        <div class="loading-box">Memuat daftar paket ujian...</div>
+      </div>
+
+      <div class="dash-bottom-actions">
+        <button type="button" id="btn-keluar-dash" class="btn btn-outline btn-block">
+          Keluar Aplikasi
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 3: RUANG UJIAN UBT (#view-ujian)
+       ========================================================= -->
+  <section id="view-ujian" class="view hidden">
+    <header class="exam-topbar">
+      <div class="exam-meta">
+        <span id="exam-nomor" class="exam-no">1 / 40</span>
+        <span id="exam-bagian" class="badge badge-read">READING</span>
+        <span id="exam-tipe-badge" class="badge badge-neutral">Tipe 1</span>
+      </div>
+      <div class="exam-controls">
+        <div id="exam-timer" class="timer-box">50:00</div>
+        <button type="button" id="btn-buka-grid" class="btn btn-sm btn-light-outline">⊞ Grid</button>
+      </div>
+    </header>
+
+    <main class="exam-body">
+      <div class="card stimulus-card">
+        <div id="soal-instruksi" class="soal-instruksi"></div>
+        <div id="soal-teks" class="soal-teks hidden"></div>
+        <div id="soal-gambar-wrap" class="soal-gambar-wrap hidden">
+          <img id="soal-gambar" src="" alt="Gambar Soal">
+        </div>
+
+        <div id="soal-audio-wrap" class="audio-player-box hidden">
+          <button type="button" id="btn-play-soal" class="btn btn-accent">
+            ▶ Putar Audio Soal
+          </button>
+          <span id="status-audio-soal" class="audio-quota">Sisa: 1x</span>
+        </div>
+      </div>
+
+      <div class="card options-card">
+        <div id="opsi-container" class="opsi-list"></div>
+      </div>
+    </main>
+
+    <footer class="exam-bottombar">
+      <button type="button" id="btn-prev" class="btn btn-primary">◀ Prev</button>
+      <button type="button" id="btn-ragu" class="btn btn-ragu">⚑ Ragu</button>
+      <button type="button" id="btn-next" class="btn btn-primary">Next ▶</button>
+      <button type="button" id="btn-selesai" class="btn btn-success hidden">✔ Selesai</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 4: HASIL AKHIR UJIAN (#view-hasil)
+       ========================================================= -->
+  <section id="view-hasil" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand"><strong>HASIL SIMULASI UBT</strong></div>
+    </header>
+
+    <main class="container">
+      <div class="card result-card">
+        <div id="hasil-kode-set" class="label-sm">SET_001</div>
+        <h2 id="hasil-nama-siswa" class="result-name">Nama Peserta</h2>
+
+        <div id="hasil-status-badge" class="status-pill status-lulus">LULUS (≥ 80)</div>
+
+        <div class="score-total-box">
+          <div class="label-sm">Total Nilai Akhir</div>
+          <div id="hasil-total-skor" class="score-big">0</div>
+          <div id="hasil-jumlah-benar" class="sub-text">Benar: 0 / 40 Soal</div>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-item">
+            <span>Reading (20 Soal)</span>
+            <strong id="hasil-skor-reading">0</strong>
+          </div>
+          <div class="score-item">
+            <span>Listening (20 Soal)</span>
+            <strong id="hasil-skor-listening">0</strong>
+          </div>
+        </div>
+
+        <div id="hasil-sync-info" class="sync-note">Menyimpan nilai ke server...</div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-buka-review" class="btn btn-primary btn-block">
+            📋 Review Jawaban Saya
+          </button>
+          <button type="button" id="btn-buka-pembahasan" class="btn btn-outline btn-block" disabled>
+            📖 Pembahasan Soal (Belum Tersedia)
+          </button>
+          <button type="button" id="btn-ke-dashboard" class="btn btn-light-border btn-block">
+            🏠 Kembali ke Dashboard
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 5: REVIEW JAWABAN & PEMBAHASAN (#view-review)
+       ========================================================= -->
+  <section id="view-review" class="view hidden">
+    <header class="exam-topbar">
+      <div class="exam-meta">
+        <span id="rev-judul-mode" class="exam-no">REVIEW JAWABAN</span>
+        <span id="rev-nomor" class="badge badge-neutral">1 / 40</span>
+      </div>
+      <button type="button" id="btn-tutup-review" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+    </header>
+
+    <main class="exam-body">
+      <div id="rev-status-banner" class="alert">Status Jawaban</div>
+
+      <div class="card stimulus-card">
+        <div id="rev-instruksi" class="soal-instruksi"></div>
+        <div id="rev-teks" class="soal-teks hidden"></div>
+        <div id="rev-gambar-wrap" class="soal-gambar-wrap hidden">
+          <img id="rev-gambar" src="" alt="Gambar Soal">
+        </div>
+        <div id="rev-audio-wrap" class="audio-player-box hidden">
+          <button type="button" id="btn-rev-play-soal" class="btn btn-accent">
+            ▶ Putar Audio Soal (Bebas)
+          </button>
+        </div>
+      </div>
+
+      <div class="card options-card">
+        <div id="rev-opsi-container" class="opsi-list"></div>
+      </div>
+
+      <div id="rev-pembahasan-box" class="card pembahasan-card hidden">
+        <h3>📖 Pembahasan & Terjemahan</h3>
+        <div id="rev-transkrip-wrap" class="pembahasan-section hidden">
+          <strong>Transkrip Audio:</strong>
+          <pre id="rev-transkrip" class="pre-text"></pre>
+        </div>
+        <div class="pembahasan-section">
+          <strong>Terjemahan:</strong>
+          <pre id="rev-terjemahan" class="pre-text"></pre>
+        </div>
+        <div class="pembahasan-section">
+          <strong>Penjelasan:</strong>
+          <p id="rev-penjelasan"></p>
+        </div>
+        <div id="rev-kosakata-wrap" class="pembahasan-section hidden">
+          <strong>Kosakata Penting:</strong>
+          <ul id="rev-kosakata" class="kosa-list"></ul>
+        </div>
+      </div>
+    </main>
+
+    <footer class="exam-bottombar">
+      <button type="button" id="btn-rev-prev" class="btn btn-primary">◀ Prev</button>
+      <button type="button" id="btn-rev-next" class="btn btn-primary">Next ▶</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       MODAL: PETA NAVIGASI NOMOR 1 - 40 (#modal-grid)
+       ========================================================= -->
+  <div id="modal-grid" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Navigasi Nomor Soal</h3>
+        <button type="button" id="btn-tutup-grid" class="btn-close">✕</button>
+      </div>
+      <div class="grid-legend">
+        <span><i class="dot dot-answered"></i> Terjawab</span>
+        <span><i class="dot dot-ragu"></i> Ragu</span>
+        <span><i class="dot dot-empty"></i> Kosong</span>
+      </div>
+      <div id="grid-nomor-container" class="nomor-grid"></div>
+    </div>
   </div>
+
+  <!-- =========================================================
+       MODAL: PERINGATAN ANTI-CHEAT / KONFIRMASI (#modal-alert)
+       ========================================================= -->
+  <div id="modal-alert" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <h3 id="modal-alert-title">Peringatan</h3>
+      <p id="modal-alert-msg"></p>
+      <div id="modal-alert-actions" class="modal-actions">
+        <button type="button" id="btn-modal-ok" class="btn btn-primary btn-block">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="global-audio" preload="none"></audio>
+
+  <script src="js/jszip.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
