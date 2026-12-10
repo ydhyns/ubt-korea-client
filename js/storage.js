@@ -11,7 +11,6 @@ const UBTStorage = (() => {
   let dbInstance = null;
   let activeBlobUrls = [];
 
-  // 1. Inisialisasi & Koneksi IndexedDB
   function openDB() {
     if (dbInstance) return Promise.resolve(dbInstance);
 
@@ -39,7 +38,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // Deteksi tipe MIME agar WebView Android memutar MP3 & gambar dengan lancar
   function deteksiMimeType(path) {
     const lower = path.toLowerCase();
     if (lower.endsWith(".mp3")) return "audio/mpeg";
@@ -51,34 +49,61 @@ const UBTStorage = (() => {
     return "application/octet-stream";
   }
 
-  // 2. Unduh File ZIP dari Google Drive dengan Progress Bar (0% - 100%)
+  function base64ToArrayBuffer(base64) {
+    const binaryString = atob(base64);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes.buffer;
+  }
+
+  // Unduh File ZIP (Mendukung Jembatan Apps Script Base64 maupun URL Langsung)
   function downloadZipBuffer(url, onProgress) {
+    const viaAppsScript = url.indexOf("action=download_zip") !== -1;
+
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("GET", url, true);
-      xhr.responseType = "arraybuffer";
+      xhr.responseType = viaAppsScript ? "text" : "arraybuffer";
 
       xhr.onprogress = (event) => {
         if (event.lengthComputable && typeof onProgress === "function") {
-          // 0% - 80% untuk fase unduh jaringan
           const persen = Math.min(80, Math.round((event.loaded / event.total) * 80));
           onProgress(persen, "Mengunduh paket...");
         } else if (typeof onProgress === "function") {
           const mb = (event.loaded / (1024 * 1024)).toFixed(1);
-          onProgress(45, `Mengunduh (${mb} MB)...`);
+          const estimasi = Math.min(78, 15 + Math.round((event.loaded / (14 * 1024 * 1024)) * 63));
+          onProgress(estimasi, `Mengunduh paket (${mb} MB)...`);
         }
       };
 
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
-          // Validasi apakah respons benar-benar file biner ZIP (bukan halaman HTML error GDrive)
-          const headerBytes = new Uint8Array(xhr.response.slice(0, 4));
-          const isZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4b; // Signature 'PK'
-          if (!isZip) {
-            reject(new Error("File dari server bukan arsip ZIP yang valid. Periksa izin berbagi Google Drive."));
-            return;
+          try {
+            let arrayBuffer;
+            if (viaAppsScript) {
+              const resJson = JSON.parse(xhr.responseText);
+              if (resJson.status !== "success" || !resJson.base64) {
+                reject(new Error(resJson.message || "Gagal mengambil data paket dari server."));
+                return;
+              }
+              arrayBuffer = base64ToArrayBuffer(resJson.base64);
+            } else {
+              arrayBuffer = xhr.response;
+            }
+
+            const headerBytes = new Uint8Array(arrayBuffer.slice(0, 4));
+            const isZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4b;
+            if (!isZip) {
+              reject(new Error("File dari server bukan arsip ZIP yang valid."));
+              return;
+            }
+            resolve(arrayBuffer);
+          } catch (err) {
+            reject(new Error("Gagal memproses respons unduhan dari server."));
           }
-          resolve(xhr.response);
         } else {
           reject(new Error(`Gagal mengunduh paket (HTTP ${xhr.status}).`));
         }
@@ -92,7 +117,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // 3. Ekstrak ZIP & Simpan ke IndexedDB
   async function unduhDanEkstrakPaket(kodeSet, downloadUrl, onProgress) {
     if (typeof JSZip === "undefined") {
       throw new Error("Library JSZip tidak ditemukan. Pastikan js/jszip.min.js terpasang.");
@@ -113,7 +137,6 @@ const UBTStorage = (() => {
       const entry = zip.files[relPath];
       if (entry.dir) continue;
 
-      // Normalisasi path jika arsip memiliki folder pembungkus di dalamnya
       const cleanPath = relPath.replace(/^[^/]+\//, (match) => {
         return match === "img/" || match === "audio/" ? match : "";
       });
@@ -167,7 +190,6 @@ const UBTStorage = (() => {
     return recordPaket;
   }
 
-  // 4. Ambil Satu Paket Tersimpan dari IndexedDB
   async function ambilPaket(kodeSet) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -178,7 +200,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // 5. Daftar Semua Kode Paket yang Sudah Terunduh di HP
   async function daftarPaketTersimpan() {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -189,7 +210,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // 6. Hapus Paket Secara Manual (atau Auto-Destruct jika diaktifkan)
   async function hapusPaket(kodeSet) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -200,7 +220,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // 7. Manajemen Blob URL Sementara (Mencegah Kebocoran RAM di HP)
   function buatBlobUrl(blob) {
     if (!blob) return "";
     const url = URL.createObjectURL(blob);
@@ -213,13 +232,10 @@ const UBTStorage = (() => {
       const url = activeBlobUrls.pop();
       try {
         URL.revokeObjectURL(url);
-      } catch (e) {
-        // Abaikan jika sudah terhapus
-      }
+      } catch (e) {}
     }
   }
 
-  // 8. Simpan & Baca Riwayat Ujian (Untuk Mode Review Ulang dari Dashboard)
   async function simpanRiwayatUjian(dataRiwayat) {
     const db = await openDB();
     const record = {
@@ -244,7 +260,6 @@ const UBTStorage = (() => {
     });
   }
 
-  // 9. Antrean Pengiriman Nilai Offline (localStorage)
   function ambilAntreanNilai() {
     try {
       const raw = localStorage.getItem(KEY_ANTREAN);
@@ -278,4 +293,3 @@ const UBTStorage = (() => {
     simpanAntreanNilai
   };
 })();
-
