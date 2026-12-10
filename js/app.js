@@ -112,6 +112,26 @@ function pasangEventListener() {
 
   // Deteksi Keluar Layar / Pindah Aplikasi (Toleransi 3x)
   document.addEventListener("visibilitychange", handlePelanggaranLayar);
+
+     // Zoom Gambar Stimulus (Ruang Ujian & Review)
+  document.getElementById("soal-gambar").addEventListener("click", (e) => {
+    if (e.target.src) bukaModalZoom(e.target.src);
+  });
+  document.getElementById("rev-gambar").addEventListener("click", (e) => {
+    if (e.target.src) bukaModalZoom(e.target.src);
+  });
+
+  // Kontrol Modal Zoom
+  document.getElementById("btn-tutup-zoom").addEventListener("click", () => {
+    document.getElementById("modal-zoom").classList.add("hidden");
+  });
+  document.getElementById("modal-zoom").addEventListener("click", (e) => {
+    if (e.target.id === "modal-zoom") {
+      document.getElementById("modal-zoom").classList.add("hidden");
+    }
+  });
+  document.getElementById("btn-zoom-toggle").addEventListener("click", togglePerbesaranZoom);
+  document.getElementById("zoom-img-target").addEventListener("click", togglePerbesaranZoom);
 }
 
 function keluarAplikasi() {
