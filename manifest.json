@@ -1,0 +1,15 @@
+{
+  "name": "YSKR UBT EPS-TOPIK",
+  "short_name": "YSKR UBT",
+  "start_url": "/ubt-korea-client/",
+  "display": "standalone",
+  "background_color": "#F1F5F9",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    {
+      "src": "img/logo_yskr.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
