@@ -525,10 +525,15 @@ function renderOpsiUjian(soal, idxSoal) {
     soal.opsi_gambar_urls.forEach((imgUrl, idxOpsi) => {
       const card = document.createElement("div");
       card.className = `opsi-card-img ${jawabanAktif === idxOpsi ? "selected" : ""}`;
-      card.innerHTML = `
+            card.innerHTML = `
+        <button type="button" class="btn-zoom-opsi" aria-label="Perbesar">🔍</button>
         <span class="opsi-num">${idxOpsi + 1}</span>
         <img src="${imgUrl}" alt="Opsi ${idxOpsi + 1}">
       `;
+      card.querySelector(".btn-zoom-opsi").onclick = (e) => {
+        e.stopPropagation();
+        bukaModalZoom(imgUrl);
+      };
       card.onclick = () => pilihJawaban(idxSoal, idxOpsi);
       container.appendChild(card);
     });
@@ -879,7 +884,16 @@ function renderSoalReview(idx) {
       if (i === jwbSiswa) card.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) card.classList.add("opsi-correct");
 
-      card.innerHTML = `<span class="opsi-num">${i + 1}</span><img src="${imgUrl}" alt="Opsi ${i + 1}">`;
+            card.innerHTML = `
+        <button type="button" class="btn-zoom-opsi" aria-label="Perbesar">🔍</button>
+        <span class="opsi-num">${idxOpsi + 1}</span>
+        <img src="${imgUrl}" alt="Opsi ${idxOpsi + 1}">
+      `;
+      card.querySelector(".btn-zoom-opsi").onclick = (e) => {
+        e.stopPropagation();
+        bukaModalZoom(imgUrl);
+      };
+
       opsiContainer.appendChild(card);
     });
   } else if (s.mode_opsi === "audio_opsi") {
