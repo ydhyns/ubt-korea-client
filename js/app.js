@@ -463,7 +463,7 @@ function pindahSoal(indexBaru) {
 
   const teksEl = document.getElementById("soal-teks");
   if (s.teks_soal) {
-    teksEl.innerText = s.teks_soal;
+    teksEl.innerHTML = s.teks_soal;
     teksEl.classList.remove("hidden");
   } else {
     teksEl.classList.add("hidden");
@@ -509,7 +509,6 @@ function pindahSoal(indexBaru) {
   renderOpsiUjian(s, indexBaru);
 
   // Tombol Bottom Bar
-     // Tombol Bottom Bar
   document.getElementById("btn-ragu").innerText = examState.ragu_list[indexBaru] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
   document.getElementById("btn-prev").disabled = indexBaru === 0;
   const isTerakhir = indexBaru === total - 1;
@@ -606,6 +605,7 @@ function putarAudioFile(url, onEndedCallback) {
   globalAudio.src = url;
   globalAudio.play().catch(() => {
     if (typeof onEndedCallback === "function") onEndedCallback();
+     currentAudioPlayState = null;
   });
 }
 
@@ -851,7 +851,7 @@ function renderSoalReview(idx) {
   document.getElementById("rev-instruksi").innerText = s.instruksi || "";
   const teksEl = document.getElementById("rev-teks");
   if (s.teks_soal) {
-    teksEl.innerText = s.teks_soal;
+    teksEl.innerHTML = s.teks_soal;
     teksEl.classList.remove("hidden");
   } else {
     teksEl.classList.add("hidden");
@@ -1023,7 +1023,10 @@ function bukaModalZoom(srcUrl) {
   imgTarget.classList.remove("zoomed");
   btnToggle.innerText = "🔍 Perbesar 2x";
   scrollArea.scrollTop = 0;
-  scrollArea.scrollLeft = 0;
+scrollArea.scrollLeft = 0;
+scrollArea.style.alignItems = "center";
+scrollArea.style.justifyContent = "center";
+
 
   document.getElementById("modal-zoom").classList.remove("hidden");
 }
