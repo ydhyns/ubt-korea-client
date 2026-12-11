@@ -645,19 +645,19 @@ u {
 }
 
 .opsi-audio-pilih {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
   background: none;
   border: none;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-main);
-  text-align: left;
-  padding: 6px 4px;
+  padding: 4px;
   cursor: pointer;
 }
+
+.opsi-audio-row .btn {
+  flex: 1;
+}
+
 
 .opsi-audio-row.selected .opsi-num {
   background: var(--accent);
