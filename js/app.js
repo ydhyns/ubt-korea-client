@@ -546,7 +546,7 @@ function renderOpsiUjian(soal, idxSoal) {
       const btnPilih = document.createElement("button");
       btnPilih.type = "button";
       btnPilih.className = "opsi-audio-pilih";
-      btnPilih.innerHTML = `<span class="opsi-num">${idxOpsi + 1}</span><span>Pilihan ${idxOpsi + 1}</span>`;
+      btnPilih.innerHTML = `<span class="opsi-num">${idxOpsi + 1}</span>`;
       btnPilih.onclick = () => pilihJawaban(idxSoal, idxOpsi);
 
       const kunciOpsiAud = `opsi_${soal.id_asli}_${idxOpsi}`;
