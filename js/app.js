@@ -509,6 +509,8 @@ function pindahSoal(indexBaru) {
   renderOpsiUjian(s, indexBaru);
 
   // Tombol Bottom Bar
+     // Tombol Bottom Bar
+  document.getElementById("btn-ragu").innerText = examState.ragu_list[indexBaru] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
   document.getElementById("btn-prev").disabled = indexBaru === 0;
   const isTerakhir = indexBaru === total - 1;
   document.getElementById("btn-next").classList.toggle("hidden", isTerakhir);
@@ -884,11 +886,12 @@ function renderSoalReview(idx) {
       if (i === jwbSiswa) card.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) card.classList.add("opsi-correct");
 
-            card.innerHTML = `
+                  card.innerHTML = `
         <button type="button" class="btn-zoom-opsi" aria-label="Perbesar">🔍</button>
-        <span class="opsi-num">${idxOpsi + 1}</span>
-        <img src="${imgUrl}" alt="Opsi ${idxOpsi + 1}">
+        <span class="opsi-num">${i + 1}</span>
+        <img src="${imgUrl}" alt="Opsi ${i + 1}">
       `;
+
       card.querySelector(".btn-zoom-opsi").onclick = (e) => {
         e.stopPropagation();
         bukaModalZoom(imgUrl);
