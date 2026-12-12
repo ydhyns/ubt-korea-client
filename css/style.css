@@ -1262,4 +1262,16 @@ u {
     max-width: 90vw;
     height: 90vh;
   }
+
+/* Sembunyikan tombol Ragu di ruang ujian (menyerupai UBT asli) */
+#btn-ragu {
+  display: none !important;
+}
+
+   /* Sembunyikan keterangan warna kuning Ragu di pop-up peta nomor 1-40 */
+.grid-legend span:nth-child(2),
+.grid-legend span:has(.dot-ragu) {
+  display: none !important;
+}
+
 }
