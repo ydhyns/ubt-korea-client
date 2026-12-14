@@ -40,6 +40,12 @@
     window.UBT_MODE = localStorage.getItem("ubt_brand_mode") || "yskr";
     window.IS_LPK_MODE = window.UBT_MODE === "lpk";
 
+    if (window.IS_LPK_MODE) {
+      document.body.classList.add("mode-lpk");
+    } else {
+      document.body.classList.remove("mode-lpk");
+    }
+
     // 1. Deteksi APK Android Anda yang sudah terinstal (tanpa perlu rebuild)
     const isApkAndroid = typeof window.AndroidApp !== "undefined";
 
@@ -370,6 +376,7 @@
       const isLpk = (localStorage.getItem("ubt_brand_mode") || "yskr") === "lpk";
 
       if (isLpk) {
+        document.body.classList.add("mode-lpk");
         const titleEl = document.getElementById("login-app-title");
         const dashBrandEl = document.getElementById("dash-brand-title");
         const blokirNameEl = document.getElementById("blokir-app-name");
@@ -390,6 +397,8 @@
           boxPembahasan.style.display = "none";
           boxPembahasan.classList.add("hidden");
         }
+      } else {
+        document.body.classList.remove("mode-lpk");
       }
     });
   </script>
