@@ -1,1 +1,448 @@
-
+{
+  "kode_set": "SET_001",
+  "judul_pembahasan": "Pembahasan Lengkap Simulasi UBT SET_001",
+  "pembahasan": {
+    "1": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "",
+      "terjemahan": "① Singa ② Harimau ③ Kucing ④ Kelinci",
+      "penjelasan": "Gambar pada soal menunjukkan seekor harimau (호랑이). Oleh karena itu, kosakata yang paling tepat adalah ② 호랑이. Pilihan ① 사자 berarti singa, ③ 고양이 berarti kucing, dan ④ 토끼 berarti kelinci.",
+      "kosakata": [
+        "사자 (singa)",
+        "호랑이 (harimau)",
+        "고양이 (kucing)",
+        "토끼 (kelinci)"
+      ]
+    },
+    "2": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "① Sedang berlari-lari. ② Sedang meludah. ③ Sedang menempati/menguasai tempat duduk. ④ Sedang duduk dengan kaki terbuka lebar.",
+      "penjelasan": "Ilustrasi memperlihatkan seorang pria duduk di bangku taman dengan kedua kaki terbuka lebar/mengangkang (다리를 벌려서 앉고 있습니다). Maka kalimat yang sesuai dengan gambar adalah ④ 다리를 벌려서 앉고 있습니다. Pilihan ① berarti berlari-lari, ② berarti meludah, dan ③ berarti menempati tempat duduk.",
+      "kosakata": [
+        "다리를 벌리다 (melebarkan kaki)",
+        "앉다 (duduk)",
+        "뛰어다니다 (berlari-lari)",
+        "침을 뱉다 (meludah)",
+        "자리를 차지하다 (menempati tempat)"
+      ]
+    },
+    "3": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "",
+      "terjemahan": "Kata kunci: telepon, pakaian, pengait/gantungan, jam dinding — ① melepas ② menggantung / menelepon ③ memutus ④ mengenakan",
+      "penjelasan": "Kata kerja 걸다 dapat berpasangan dengan seluruh kata tersebut: 전화를 걸다 (menelepon), 옷을 걸다 (menggantung baju), 고리에 걸다 (mengaitkan pada pengait), dan 시계를 걸다 (menggantung jam dinding).",
+      "kosakata": [
+        "걸다 (menggantung/menelepon)",
+        "고리 (pengait/gantungan)",
+        "착용하다 (mengenakan alat/perlengkapan)"
+      ]
+    },
+    "4": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Saya pergi melihat tempat tinggal saya sewaktu kecil, tetapi karena sudah terlalu banyak berubah (변해서), rasanya seperti lingkungan yang berbeda. — ① menjadi besar ② berubah ③ berkembang ④ menjadi rumit",
+      "penjelasan": "Kata bergaris bawah 변해서 berasal dari kata dasar 변하다 (berubah), sehingga sinonim yang paling tepat adalah 바뀌어서 (dari kata 바뀌다 = berubah).",
+      "kosakata": [
+        "변하다 (berubah)",
+        "바뀌다 (berubah/berganti)",
+        "동네 (lingkungan tempat tinggal)"
+      ]
+    },
+    "5": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Saat ada masalah sulit, sebaiknya jangan memikirkannya/khawatir (고민) sendirian, melainkan berkonsultasi dengan ahli. — ① kesalahan ② rencana ③ permintaan tolong ④ kekhawatiran/kegalauan",
+      "penjelasan": "Konteks kalimat menyarankan berkonsultasi dengan ahli ketika menghadapi kesulitan agar tidak memendam masalah sendirian, sehingga kata benda yang tepat adalah ④ 고민 (고민을 하다 = khawatir/memikirkan masalah).",
+      "kosakata": [
+        "전문가 (ahli)",
+        "상담하다 (berkonsultasi)",
+        "고민하다 (khawatir/merisaukan)"
+      ]
+    },
+    "6": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Karena ingin mahir berbahasa Korea, setiap hari saya menghafal (외웠다) sepuluh kosakata. — ① menghafal ② mengikuti ③ memiliki ④ mengurangi",
+      "penjelasan": "Objek kalimat adalah 단어를 열 개씩 (sepuluh kosakata per hari) dengan tujuan menguasai bahasa Korea, sehingga predikat yang tepat adalah ① 외웠다 (dari kata 외우다 = menghafal).",
+      "kosakata": [
+        "단어를 외우다 (menghafal kosakata)",
+        "따르다 (mengikuti)",
+        "덜다 (mengurangi)"
+      ]
+    },
+    "7": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Dari perempatan, jika pergi lurus (똑바로) ke arah kanan, ada toserba (department store). — ① tadi ② silakan/segera ③ tiba-tiba ④ lurus",
+      "penjelasan": "Dalam petunjuk arah, kata keterangan yang menerangkan berjalan lurus ke suatu arah adalah ④ 똑바로 (똑바로 가다 = pergi lurus).",
+      "kosakata": [
+        "사거리 (perempatan)",
+        "오른쪽 (sebelah kanan)",
+        "똑바로 (lurus)"
+      ]
+    },
+    "8": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "가: Sujin, apakah kamu sudah menonton pertunjukan itu? 나: Ya. Saya menontonnya (봤는데) bersama teman dan sangat seru. — ① menonton atau ② bermaksud menonton ③ menonton tetapi ④ menonton dan/lalu (latar belakang)",
+      "penjelasan": "Akhiran penghubung -았/었는데 digunakan untuk menyatakan latar belakang atau situasi lampau yang diikuti oleh hasil/kesan pada klausa berikutnya (정말 재미있었어요).",
+      "kosakata": [
+        "공연 (pertunjukan)",
+        "-았/었는데 (penghubung latar belakang/kontras ringan)"
+      ]
+    },
+    "9": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Pengumuman Lowongan Kerja Seoul Machinery Co., Ltd.: Memiliki pengalaman mengelas minimal 1 tahun; Dapat bekerja minimal 1 tahun; Libur hari Minggu; Bagi yang berminat harap menyiapkan CV dan datang langsung. — ① Tidak perlu pengalaman mengelas. ② Harus mengirim CV lewat pos. ③ Mencari karyawan untuk bekerja selama 6 bulan. ④ Hari Minggu tidak bekerja.",
+      "penjelasan": "Pada pengumuman tertulis 일요일 휴무 (hari Minggu libur), sehingga pernyataan yang sesuai adalah ④ 일요일은 일을 하지 않습니다. Pilihan ① salah karena wajib berpengalaman 1 tahun, ② salah karena harus datang langsung (방문), dan ③ salah karena minimal 1 tahun.",
+      "kosakata": [
+        "용접 경력 (pengalaman mengelas)",
+        "휴무 (libur)",
+        "이력서 (daftar riwayat hidup/CV)"
+      ]
+    },
+    "10": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Papan iklan: Toko Bunga Areumdaun — Layanan Pengiriman Bunga Nasional (전국 꽃배달 서비스) — Keranjang bunga, buket, karangan bunga, pot tanaman. Pertanyaan: Apa pekerjaan/layanan yang dilakukan di sini? — ① Toko bunga. ② Pot bunga. ③ Gangnam. ④ Pengiriman bunga.",
+      "penjelasan": "Pertanyaan menanyakan jenis layanan atau pekerjaan utama yang ditawarkan (여기서 하는 일), yaitu layanan pengiriman bunga ke seluruh negeri (전국 꽃배달 서비스), sehingga jawaban yang tepat adalah ④ 꽃배달입니다.",
+      "kosakata": [
+        "꽃배달 (pengiriman bunga)",
+        "꽃다발 (buket bunga)",
+        "화분 (pot tanaman)"
+      ]
+    },
+    "11": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "",
+      "terjemahan": "Tiket Kapal (승선권): Busan → Pulau Jeju; Tanggal/Waktu: 2016-12-21 15:30; Kelas: Kamar tidur 6 orang; Tarif: 55.000 won. Pertanyaan: Di mana tujuan kapal? — ① Pulau Jeju. ② Kamar tidur 6 orang. ③ 55.000 won. ④ Tanggal 21 Desember.",
+      "penjelasan": "Pada rute tertera 부산 → 제주도, artinya berangkat dari Busan menuju Pulau Jeju (제주도). Jadi tujuan kapal adalah ① 제주도입니다.",
+      "kosakata": [
+        "승선권 (tiket kapal)",
+        "목적지 (tujuan)",
+        "요금 (tarif/ongkos)"
+      ]
+    },
+    "12": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Grafik \"Saat kehidupan kerja terasa berat\": Saat sakit 35%, Saat ada masalah dengan rekan kerja 38%, Saat lembur 15%, Saat tidak bisa mengambil cuti sesuka hati 12%. — ① Jawaban saat lembur terbanyak kedua. ② Jawaban saat ada masalah dengan rekan kerja adalah setengahnya (50%). ③ Jawaban berat saat lembur lebih banyak daripada saat sakit. ④ Jawaban saat tidak bisa mengambil cuti sesuka hati paling sedikit.",
+      "penjelasan": "Persentase terendah pada grafik adalah 휴가를 마음대로 못 갈 때 sebesar 12%. Pilihan ① salah karena terbanyak kedua adalah 아플 때 (35%), ② salah karena 38% bukan setengah, dan ③ salah karena 15% lebih kecil dari 35%.",
+      "kosakata": [
+        "야근하다 (kerja lembur)",
+        "절반 (setengah/50%)",
+        "휴가를 가다 (pergi cuti)"
+      ]
+    },
+    "13": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Monika mempelajari cara menggunakan mesin banding di pabrik lain. Oleh karena itu, dia tahu cara mengoperasikan (작동하는지 압니다) mesin banding. — ① cukup menyelesaikan ② cukup mengoperasikan ③ tahu cara menyelesaikan ④ tahu cara mengoperasikan",
+      "penjelasan": "Karena Monika sudah mempelajari cara penggunaannya (사용 방법을 배웠습니다), ia mengetahui cara mengoperasikan mesin tersebut (어떻게 작동하는지 압니다).",
+      "kosakata": [
+        "밴딩기 (mesin banding/pengikat)",
+        "작동하다 (mengoperasikan mesin)",
+        "-는지 알다 (tahu bagaimana/apakah)"
+      ]
+    },
+    "14": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Kalimat: Mandor berkata karena di putaran pertama (1차) sudah makan banyak, putaran kedua (2차) beliau mengajak pergi (가자고 하는데요) ke tempat karaoke. — ① bertanya apakah pergi ② bertanya apakah datang ③ mengajak datang ④ mengajak pergi",
+      "penjelasan": "Kalimat tidak langsung untuk ajakan (-(으)자고 하다) yang mengarah menjauh dari posisi pembicara menuju tempat karaoke menggunakan kata kerja 가다 menjadi ④ 가자고 하는데요.",
+      "kosakata": [
+        "회식 1차/2차 (acara makan bersama putaran 1/2)",
+        "노래방 (tempat karaoke)",
+        "-(으)자고 하다 (mengajak untuk)"
+      ]
+    },
+    "15": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "",
+      "terjemahan": "Deskripsi: Mesin perkakas yang digunakan untuk mengasah, melubangi, atau menyayat logam, kayu, batu, dan sebagainya dengan cara memutarnya. — ① Mesin pres ② Mesin frais (milling) ③ Mesin bubut (lathe) ④ Mesin las",
+      "penjelasan": "Mesin perkakas yang bekerja dengan memutar benda kerja (회전시켜서) untuk dibubut/disayat adalah mesin bubut atau ③ 선반 기계.",
+      "kosakata": [
+        "공작 기계 (mesin perkakas)",
+        "회전시키다 (memutar)",
+        "선반 기계 (mesin bubut)"
+      ]
+    },
+    "16": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "",
+      "terjemahan": "Deskripsi: Karena menghitung pajak penghasilan pekerja setiap bulan secara akurat sangat rumit, saat membayar gaji pajak dipotong memakai tabel perhitungan sederhana, lalu pada bulan Februari tahun berikutnya pajak yang sebenarnya harus ditanggung dihitung secara akurat. — ① Slip gaji ② Pemotongan pajak ③ Penyesuaian pajak akhir tahun ④ Pembayaran premi asuransi",
+      "penjelasan": "Proses penghitungan ulang dan penyelesaian pajak penghasilan tahunan pada bulan Februari tahun berikutnya disebut penyesuaian pajak akhir tahun atau ③ 연말 정산.",
+      "kosakata": [
+        "근로 소득 (penghasilan kerja)",
+        "세금을 공제하다 (memotong pajak)",
+        "연말 정산 (penyesuaian pajak akhir tahun)"
+      ]
+    },
+    "17": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "",
+      "terjemahan": "Bacaan: Saya Tuan dari Vietnam. Saya datang ke Korea belum lama ini karena bekerja di perusahaan konstruksi Korea. Karena biasanya mengikuti kelas bahasa Korea setelah pulang kerja, pada hari kerja saya agak sibuk. Lalu pada akhir pekan biasanya saya tidur atau bersih-bersih, tetapi mulai minggu depan saya berencana berolahraga. — ① Kehidupan sehari-hari ② Kegiatan hobi ③ Jadwal kerja ④ Rencana akhir pekan",
+      "penjelasan": "Teks menceritakan rutinitas keseharian Tuan baik pada hari kerja (평일) maupun akhir pekan (주말), sehingga topik keseluruhan bacaan adalah ① 평소 생활.",
+      "kosakata": [
+        "퇴근 후 (setelah pulang kerja)",
+        "평일 (hari kerja)",
+        "평소 생활 (kehidupan sehari-hari)"
+      ]
+    },
+    "18": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Teks: Berdasarkan nilai maksimal 200 poin, peserta yang memperoleh total skor 80 poin ke atas diseleksi berdasarkan urutan peraih nilai tertinggi. — ① Tanggal ujian ② Syarat pendaftaran ③ Kriteria penilaian ④ Kriteria kelulusan",
+      "penjelasan": "Ketentuan batas nilai minimal kelulusan (80 poin dari 200 poin) dan urutan seleksi peraih nilai tertinggi merupakan kriteria kelulusan atau ④ 합격 기준.",
+      "kosakata": [
+        "만점 기준 (berdasarkan nilai sempurna)",
+        "취득자 (peraih/pemegang)",
+        "합격 기준 (kriteria kelulusan)"
+      ]
+    },
+    "19": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "",
+      "terjemahan": "Bacaan: Saat menjalani kehidupan kerja harus berpakaian rapi. Pekerja kantoran memakai jas atau setelan resmi dan mengenakan dasi. Di bagian produksi pun memakai seragam kerja dan ritsleting jaket harus dinaikkan. Pakaian yang rapi dan bersih adalah etika kerja paling dasar. — ① Pakaian adalah etika kerja. ② Harus berpakaian rapi. ③ Karyawan produksi terutama memakai setelan jas resmi. ④ Karyawan kantoran memakai jas dan dasi.",
+      "penjelasan": "Pertanyaan mencari pernyataan yang tidak sesuai (맞지 않는 것). Bacaan menjelaskan bahwa pekerja produksi memakai seragam kerja (근무복이나 작업복), bukan setelan jas resmi, sehingga ③ salah dan menjadi kunci jawaban.",
+      "kosakata": [
+        "옷차림 (cara berpakaian)",
+        "사무직 (pekerja kantoran)",
+        "생산직 (pekerja bagian produksi)"
+      ]
+    },
+    "20": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "",
+      "terjemahan": "Bacaan: Korea setelah Perang Korea berakhir pada tahun 1950 merupakan negara termiskin di dunia. Namun, pada tahun 1960-an mulai mengembangkan ekonomi dan setelah itu ekonominya berkembang pesat. — ① Perdagangan ② Barang ekspor ③ Barang impor ④ Perkembangan ekonomi",
+      "penjelasan": "Inti paragraf membahas kebangkitan dan kemajuan ekonomi Korea sejak tahun 1960-an (경제가 크게 발전했습니다), sehingga topik bacaan adalah ④ 경제 발전.",
+      "kosakata": [
+        "한국전쟁 (Perang Korea)",
+        "개발하다 (mengembangkan)",
+        "경제 발전 (perkembangan ekonomi)"
+      ]
+    },
+    "21": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "친절",
+      "terjemahan": "Ramah / kebaikan hati — ① teman ② kerabat ③ ramah ④ pujian",
+      "penjelasan": "Audio melafalkan kata 친절 (ramah) sebanyak dua kali, sehingga pilihan yang tepat adalah ③ 친절.",
+      "kosakata": [
+        "친절 (keramahan)",
+        "친척 (kerabat/sanak saudara)",
+        "칭찬 (pujian)"
+      ]
+    },
+    "22": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "저기에 기린이 있어요.",
+      "terjemahan": "Di sana ada jerapah. — ① Di sana ada jerapah. ② Di sini ada penyanyi. ③ Di sana ada penyanyi. ④ Di sini ada jerapah.",
+      "penjelasan": "Kalimat yang diucapkan dalam rekaman adalah 저기에 기린이 있어요 (Di sana ada jerapah), yang sesuai dengan pilihan ①.",
+      "kosakata": [
+        "저기 (di sana)",
+        "여기 (di sini)",
+        "기린 (jerapah)",
+        "가수 (penyanyi)"
+      ]
+    },
+    "23": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "생일이 12월 22일입니다.",
+      "terjemahan": "Ulang tahunnya tanggal 22 Desember. — ① Ulang tahunnya 11 November. ② Ulang tahunnya 20 November. ③ Ulang tahunnya 21 Desember. ④ Ulang tahunnya 22 Desember.",
+      "penjelasan": "Rekaman menyebutkan tanggal 12월 22일 (십이월 이십이일 = 22 Desember), sehingga pilihan yang benar adalah ④.",
+      "kosakata": [
+        "생일 (ulang tahun)",
+        "십이월 (bulan Desember)",
+        "이십이일 (tanggal 22)"
+      ]
+    },
+    "24": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "이것은 무엇입니까? ① 에스컬레이터입니다. ② 승강기입니다. ③ 다리입니다. ④ 지하도입니다.",
+      "terjemahan": "Pertanyaan: Ini apa? ① Ini adalah eskalator. ② Ini adalah lift. ③ Ini adalah jembatan. ④ Ini adalah jalan bawah tanah.",
+      "penjelasan": "Gambar pada soal menunjukkan tangga berjalan atau eskalator (에스컬레이터), sehingga jawaban yang benar adalah ①.",
+      "kosakata": [
+        "에스컬레이터 (eskalator)",
+        "승강기 (lift/elevator)",
+        "지하도 (jalan bawah tanah)"
+      ]
+    },
+    "25": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "무엇을 하고 있습니까? ① 고구마를 심고 있습니다. ② 고구마를 캐고 있습니다. ③ 씨앗을 뿌리고 있습니다. ④ 고구마에 거름을 주고 있습니다.",
+      "terjemahan": "Pertanyaan: Sedang melakukan apa? ① Sedang menanam ubi jalar. ② Sedang menggali/memanen ubi jalar. ③ Sedang menabur benih. ④ Sedang memberi pupuk pada ubi jalar.",
+      "penjelasan": "Gambar memperlihatkan tangan bersarung tangan menggali ubi jalar dari dalam tanah menggunakan sekop kecil (고구마를 캐다), sehingga pilihan yang tepat adalah ②.",
+      "kosakata": [
+        "고구마를 캐다 (menggali/memanen ubi jalar)",
+        "씨앗을 뿌리다 (menabur benih)",
+        "거름을 주다 (memberi pupuk)"
+      ]
+    },
+    "26": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "생선이 얼마나 있습니까? ① 생선이 한 자루 있습니다. ② 생선이 한 대 있습니다. ③ 생선이 한 개 있습니다. ④ 생선이 한 마리 있습니다.",
+      "terjemahan": "Pertanyaan: Ada berapa banyak ikan? ① Ada satu karung/batang ikan. ② Ada satu unit ikan. ③ Ada satu buah ikan. ④ Ada satu ekor ikan.",
+      "penjelasan": "Satuan hitung untuk hewan/ikan dalam bahasa Korea adalah 마리, dan pada gambar terdapat 1 ekor ikan, sehingga jawaban yang tepat adalah ④ 생선이 한 마리 있습니다.",
+      "kosakata": [
+        "생선 (ikan)",
+        "마리 (satuan hitung ekor)",
+        "자루 (satuan hitung karung/benda bertangkai)"
+      ]
+    },
+    "27": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "우체국은 어디에 있습니까? ① 집에서 550미터 동쪽으로 가야 합니다. ② 교회에서 서쪽으로 200미터 가야 합니다. ③ 학교에서 350미터 동쪽으로 가야 합니다. ④ 집에서 동쪽으로 200미터 가야 합니다.",
+      "terjemahan": "Pertanyaan: Kantor pos ada di mana? ① Dari rumah harus pergi 550 meter ke timur. ② Dari gereja harus pergi 200 meter ke barat. ③ Dari sekolah harus pergi 350 meter ke timur. ④ Dari rumah harus pergi 200 meter ke timur.",
+      "penjelasan": "Pada peta jarak dari 학교 (sekolah) ke 교회 (gereja) adalah 150m dan dari 교회 ke 우체국 (kantor pos) adalah 200m ke arah timur (동쪽), sehingga total jarak dari sekolah ke kantor pos adalah 350 meter ke timur (③).",
+      "kosakata": [
+        "우체국 (kantor pos)",
+        "동쪽 (arah timur)",
+        "서쪽 (arah barat)"
+      ]
+    },
+    "28": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "여: 어, 비가 와요. 남: 그럼 이 우산을 가지고 가세요.",
+      "terjemahan": "Perempuan: Oh, turun hujan. Laki-laki: Kalau begitu bawalah payung ini.",
+      "penjelasan": "Percakapan terjadi di dalam ruangan saat turun hujan di luar jendela dan pria menawarkan payung kepada wanita, yang sesuai dengan gambar ①. Gambar ② memperlihatkan keduanya berjalan di luar memakai payung, ③ membeli payung di kasir, dan ④ menunjuk rak payung di luar gedung.",
+      "kosakata": [
+        "비가 오다 (turun hujan)",
+        "우산 (payung)",
+        "가지고 가다 (membawa pergi)"
+      ]
+    },
+    "29": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "남: 이 사과 맛있어요? 여: 그럼요, 한번 드셔 보세요.",
+      "terjemahan": "Laki-laki: Apakah apel ini enak? Perempuan: Tentu saja, silakan cicipi sekali.",
+      "penjelasan": "Dialog berlangsung di toko buah saat penjual menawarkan potongan apel kepada pembeli untuk dicicipi (한번 드셔 보세요), sesuai dengan ilustrasi ②.",
+      "kosakata": [
+        "사과 (apel)",
+        "그럼요 (tentu saja)",
+        "드셔 보세요 (silakan cicipi)"
+      ]
+    },
+    "30": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "가족이 어떻게 되세요?",
+      "terjemahan": "Pertanyaan: Bagaimana susunan keluarga Anda? — ① Kakak laki-laki saya bertubuh tinggi. ② Ada orang tua dan adik. ③ Saya berasal dari Kamboja. ④ Adik perempuan saya berusia 20 tahun.",
+      "penjelasan": "Ungkapan 가족이 어떻게 되세요? menanyakan anggota keluarga yang dimiliki, sehingga respons yang tepat adalah ② 부모님하고 동생이 있어요.",
+      "kosakata": [
+        "가족이 어떻게 되세요 (bagaimana susunan keluarga Anda)",
+        "부모님 (orang tua)",
+        "동생 (adik)"
+      ]
+    },
+    "31": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "왜 세탁기를 안 쓰세요?",
+      "terjemahan": "Pertanyaan: Mengapa Anda tidak memakai mesin cuci? — ① Kalau begitu saya akan melipat pakaian. ② Jangan memakai detergen terlalu banyak. ③ Saat turun hujan jangan menjemur cucian. ④ Sepertinya mencuci dengan tangan lebih bersih.",
+      "penjelasan": "Pertanyaan menanyakan alasan tidak menggunakan mesin cuci (왜 안 쓰세요?), sehingga alasan yang logis adalah ④ mencuci dengan tangan terasa lebih bersih.",
+      "kosakata": [
+        "세탁기 (mesin cuci)",
+        "빨래를 널다 (menjemur cucian)",
+        "옷을 개다 (melipat pakaian)"
+      ]
+    },
+    "32": {
+      "kunci_indeks": 3,
+      "transkrip_audio": "어디에서 지하철로 환승해야 해요?",
+      "terjemahan": "Pertanyaan: Di mana saya harus transit ke kereta bawah tanah? — ① Tolong lewat jalan yang lebih cepat. ② Mulai lain kali saya tidak akan terlambat. ③ Maaf, tolong tunggu sebentar lagi. ④ Turunlah di halte berikutnya lalu naik kereta bawah tanah.",
+      "penjelasan": "Pertanyaan menanyakan lokasi/halte untuk berpindah moda transportasi ke kereta bawah tanah (지하철로 환승하다), sehingga jawaban yang tepat adalah ④.",
+      "kosakata": [
+        "지하철 (kereta bawah tanah)",
+        "환승하다 (transit/pindah kendaraan)",
+        "정류장 (halte)"
+      ]
+    },
+    "33": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "왜 사업장을 변경하려고 해요?",
+      "terjemahan": "Pertanyaan: Mengapa Anda berencana pindah tempat kerja? — ① Tolong perkenalkan pabrik. ② Karena muncul masalah di pabrik. ③ Orang lain juga berencana pindah bersama. ④ Saya ingin tahu nomor telepon pabrik lain.",
+      "penjelasan": "Pertanyaan menanyakan alasan ingin mengajukan pindah tempat kerja (왜 사업장을 변경하려고 해요?), sehingga jawaban yang tepat adalah ② 공장에 문제가 생겨서요.",
+      "kosakata": [
+        "사업장을 변경하다 (pindah tempat kerja)",
+        "문제가 생기다 (timbul masalah)"
+      ]
+    },
+    "34": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "남: 철민 씨, 밖을 보세요. 지금 눈이 와요. 여: 우와, 신기해요. 남: 바루 씨는 눈을 처음 봐요? 여: 네. 우리 고향은 일년 내내 더워요. 12월에도 최저 기온이 20도 정도라서 바닷가에 가서 수영도 할 수 있어요. 남: 정말이요? 바루 씨 고향에 여행 가고 싶네요. 여: 겨울에는 비가 많이 와서 습해요. 여행을 하려면 여름에 가세요. 기온은 높지만 비가 오지 않아서 여행하기 좋아요.",
+      "terjemahan": "Laki-laki: Cheolmin, lihat keluar. Sekarang turun salju. Perempuan (Baru): Wah, menakjubkan. Laki-laki: Baru baru pertama kali melihat salju? Perempuan: Ya. Kampung halaman saya panas sepanjang tahun. Pada bulan Desember pun suhu terendahnya sekitar 20 derajat sehingga bisa pergi ke pantai dan berenang. Laki-laki: Benarkah? Saya ingin berwisata ke kampung halaman Baru. Perempuan: Pada musim dingin banyak turun hujan sehingga lembap. Kalau mau berwisata, pergilah pada musim panas. Suhunya tinggi tetapi tidak turun hujan sehingga bagus untuk berwisata. — ① Panas sepanjang tahun. ② Pada musim panas banyak turun hujan sehingga lembap. ③ Tidak turun salju. ④ Pada musim dingin pun bisa berenang.",
+      "penjelasan": "Pertanyaan mencari pernyataan yang tidak sesuai (아닌 것) dengan cuaca kampung halaman Baru. Dalam dialog disebutkan bahwa musim hujan dan lembap terjadi pada musim dingin (겨울에는 비가 많이 와서 습해요), sedangkan musim panas tidak hujan, sehingga ② salah.",
+      "kosakata": [
+        "일년 내내 (sepanjang tahun)",
+        "최저 기온 (suhu terendah)",
+        "습하다 (lembap)"
+      ]
+    },
+    "35": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "기숙사 생활 규칙. 다음 기숙사 규칙을 잘 지켜 주세요. 1. 방을 깨끗하게 청소합시다. 2. 복도나 계단을 깨끗하게 사용합시다. 3. 세탁실과 샤워실을 사용한 후에는 잘 정리합시다. 4. 큰 소리로 떠들지 맙시다. 5. 기숙사에 외부인을 데리고 오지 맙시다. 6. 방에서 조리 기구를 사용하지 맙시다.",
+      "terjemahan": "Peraturan Kehidupan Asrama: Harap patuhi peraturan asrama berikut dengan baik. Pertama, bersihkan kamar dengan bersih. Kedua, gunakan koridor dan tangga dengan bersih. Ketiga, rapikan ruang cuci dan kamar mandi setelah digunakan. Keempat, jangan berisik dengan suara keras. Kelima, jangan membawa orang luar ke asrama. Keenam, jangan menggunakan alat masak di dalam kamar. — ① Jinsu: merebus mi instan. ② Tuan: membawa pacar. ③ Sujin: selalu menutup pintu keluar masuk. ④ Rihan: menaruh barang di koridor.",
+      "penjelasan": "Jinsu melanggar aturan larangan memasak di kamar, Tuan melanggar larangan membawa orang luar, dan Rihan melanggar aturan kebersihan koridor. Hanya ③ Sujin yang menaati aturan asrama.",
+      "kosakata": [
+        "기숙사 규칙 (peraturan asrama)",
+        "외부인 (orang luar)",
+        "조리 기구 (peralatan masak)"
+      ]
+    },
+    "36": {
+      "kunci_indeks": 0,
+      "transkrip_audio": "여: 여기가 다음 주부터 일하게 될 작업장이에요. 이건 리한 씨가 사용할 밴딩기고요. 어떻게 사용하는지 알지요? 남: 네. 어제 배웠습니다. 전에 다른 공장에서도 사용해 봤고요. 여: 그럼 잘하시겠네요. 먼저 여기 있는 안전 스위치를 내린 후에 사용하세요. 남: 네, 알겠습니다.",
+      "terjemahan": "Perempuan: Ini tempat kerja tempat Anda akan bekerja mulai minggu depan. Dan ini mesin banding yang akan digunakan Rihan. Tahu cara menggunakannya, kan? Laki-laki: Ya, kemarin sudah saya pelajari. Sebelumnya di pabrik lain juga pernah saya gunakan. Perempuan: Kalau begitu pasti mahir ya. Pertama-tama turunkan sakelar pengaman di sini lalu gunakan. Laki-laki: Baik, saya mengerti. — ① Harus bekerja dengan mesin banding. ② Harus memindahkan mesin. ③ Harus memperbaiki mesin. ④ Harus mengajari cara memakai mesin kepada karyawan baru.",
+      "penjelasan": "Dalam percakapan dijelaskan bahwa mulai minggu depan Rihan akan bekerja menggunakan mesin banding (리한 씨가 사용할 밴딩기고요), sehingga jawaban yang tepat adalah ①.",
+      "kosakata": [
+        "작업장 (tempat kerja)",
+        "안전 스위치 (sakelar pengaman)"
+      ]
+    },
+    "37": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "여: 아저씨, 소화기 사용법 좀 알려 주세요. 남: 먼저 소화기 손잡이에 있는 안전핀을 뽑고 불이 난 쪽을 향해 뿌리세요. 여: 그래요? 생각보다 쉽네요. 남: 그런데 손잡이를 힘껏 움켜쥐어야 해요. 그리고 불 주위에서부터 뿌리세요.",
+      "terjemahan": "Perempuan: Pak, tolong beri tahu cara menggunakan alat pemadam api ringan (APAR). Laki-laki: Pertama-tama cabut pin pengaman yang ada di gagang APAR lalu semprotkan ke arah sumber api. Perempuan: Begitu ya? Lebih mudah dari yang dikira. Laki-laki: Tetapi gagangnya harus digenggam kuat-kuat. Lalu semprotkan mulai dari sekitar api. — ① Menyemprot dari sekitar api. ② Mencabut pin pengaman di bagian gagang. ③ Menggenggam gagang kuat-kuat dan memadamkan api. ④ Mengarahkan selang ke tempat kebakaran.",
+      "penjelasan": "Urutan pertama (가장 먼저) yang dijelaskan laki-laki adalah mencabut pin pengaman pada gagang APAR (먼저 소화기 손잡이에 있는 안전핀을 뽑고), sehingga pilihan yang tepat adalah ②.",
+      "kosakata": [
+        "소화기 (alat pemadam api)",
+        "안전핀을 뽑다 (mencabut pin pengaman)",
+        "움켜쥐다 (menggenggam erat)"
+      ]
+    },
+    "38": {
+      "kunci_indeks": 1,
+      "transkrip_audio": "여: 여기 체류 기간 연장 허가 신청서하고 여권, 외국인 등록증입니다. 남: 네, 접수되셨고요. 심사 후에 연락드리겠습니다.",
+      "terjemahan": "Perempuan: Ini formulir permohonan izin perpanjangan masa tinggal beserta paspor dan kartu registrasi orang asing. Laki-laki: Baik, berkas sudah diterima. Setelah pemeriksaan akan kami hubungi. — ① Registrasi orang asing ② Perpanjangan masa tinggal ③ Permohonan pindah tempat kerja ④ Permohonan izin masuk kembali",
+      "penjelasan": "Perempuan menyerahkan dokumen 체류 기간 연장 허가 신청서 (formulir permohonan izin perpanjangan masa tinggal), sehingga aktivitas yang dilakukannya adalah ② 체류 기간 연장.",
+      "kosakata": [
+        "체류 기간 연장 (perpanjangan masa tinggal)",
+        "여권 (paspor)",
+        "접수되다 (diterima/terdaftar)"
+      ]
+    },
+    "39": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "남1: 아딧, 너 회사 옮길 거라며? 무슨 일 있어? 남2: 우리 회사가 사정이 안 좋아서 곧 문을 닫을 것 같아. 그래서 사장님이 사업장 변경 신청서를 내라고 하시더라고. 남1: 그랬구나. 사장님도 힘드실 텐데 널 많이 생각해 주시는 것 같다. 남2: 맞아. 같이 일하면서 정이 많이 들었는데 너무 섭섭해. 그래도 난 계속 일을 해야 하니까. 남1: 근데 사업장 변경 신청서는 근로 계약이 끝나고 한 달 이내에 해야 한다면서? 남2: 응. 한 달 안에 고용센터에 가서 제출해야 돼.",
+      "terjemahan": "Laki-laki 1: Adit, katanya kamu mau pindah perusahaan? Ada masalah apa? Laki-laki 2: Kondisi perusahaan kami sedang tidak baik jadi sepertinya akan segera tutup. Karena itu direktur menyuruh saya mengajukan formulir pindah tempat kerja. Laki-laki 1: Begitu ya. Direktur pasti juga sedang kesulitan tetapi tampaknya sangat memikirkanmu. Laki-laki 2: Benar. Selama bekerja bersama sudah tumbuh rasa akrab jadi sangat sedih. Meski begitu saya harus terus bekerja. Laki-laki 1: Ngomong-ngomong katanya formulir pindah tempat kerja harus diajukan dalam waktu satu bulan setelah kontrak kerja berakhir? Laki-laki 2: Iya, dalam satu bulan harus pergi ke Pusat Ketenagakerjaan (Employment Center) untuk menyerahkannya. — ① Adit mau pindah perusahaan karena gajinya kecil. ② Perusahaan Adit banyak pekerjaan. ③ Perubahan tempat kerja diajukan ke Pusat Ketenagakerjaan. ④ Adit memiliki banyak keluhan terhadap perusahaan.",
+      "penjelasan": "Pada akhir dialog Adit menyatakan harus pergi ke Pusat Ketenagakerjaan untuk menyerahkan permohonan pindah tempat kerja (고용센터에 가서 제출해야 돼), sesuai dengan ③. Pilihan ①, ②, dan ④ salah karena alasan kepindahan adalah kondisi perusahaan yang akan tutup.",
+      "kosakata": [
+        "사정이 안 좋다 (kondisi/keadaan sedang buruk)",
+        "문을 닫다 (tutup usaha)",
+        "고용센터 (Pusat Ketenagakerjaan)"
+      ]
+    },
+    "40": {
+      "kunci_indeks": 2,
+      "transkrip_audio": "남1: 아딧, 너 회사 옮길 거라며? 무슨 일 있어? 남2: 우리 회사가 사정이 안 좋아서 곧 문을 닫을 것 같아. 그래서 사장님이 사업장 변경 신청서를 내라고 하시더라고. 남1: 그랬구나. 사장님도 힘드실 텐데 널 많이 생각해 주시는 것 같다. 남2: 맞아. 같이 일하면서 정이 많이 들었는데 너무 섭섭해. 그래도 난 계속 일을 해야 하니까. 남1: 근데 사업장 변경 신청서는 근로 계약이 끝나고 한 달 이내에 해야 한다면서? 남2: 응. 한 달 안에 고용센터에 가서 제출해야 돼.",
+      "terjemahan": "Pertanyaan: Kapan batas waktu pengajuan permohonan pindah tempat kerja? — ① Harus dilakukan sampai kontrak kerja berakhir. ② Harus dilakukan sampai satu bulan sebelum kontrak kerja berakhir. ③ Harus dilakukan dalam waktu satu bulan setelah kontrak kerja berakhir. ④ Dilakukan sampai masa tinggal berakhir.",
+      "penjelasan": "Disebutkan secara eksplisit dalam percakapan bahwa pengajuan dilakukan dalam waktu satu bulan setelah kontrak kerja berakhir (근로 계약이 끝나고 한 달 이내에 해야 한다), sehingga jawaban yang tepat adalah ③.",
+      "kosakata": [
+        "근로 계약이 끝나다 (kontrak kerja berakhir)",
+        "한 달 이내에 (dalam waktu satu bulan)",
+        "제출하다 (menyerahkan berkas)",
+        "음성 대본 (BAGIAN KHUSUS SKRIP AUDIO Q21–Q40)"
+      ]
+    }
+  }
+}
