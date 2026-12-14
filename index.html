@@ -14,7 +14,7 @@
 <div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
   <h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
   <p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
-    Halaman ini hanya dapat diakses melalui aplikasi resmi <b>YSKR UBT EPS-TOPIK</b>.
+    Halaman ini hanya dapat diakses melalui aplikasi resmi <b id="blokir-app-name">YSKR UBT EPS-TOPIK</b>.
   </p>
   <p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
     <b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
@@ -23,6 +23,23 @@
 
 <script>
   (function() {
+    // Simpan parameter mode & api jika ada di URL
+    const params = new URLSearchParams(window.location.search);
+    const modeParam = (params.get("mode") || "").toLowerCase();
+    const apiParam = params.get("api");
+
+    if (modeParam === "lpk" || modeParam === "yskr") {
+      localStorage.setItem("ubt_brand_mode", modeParam);
+    }
+    if (apiParam) {
+      localStorage.setItem("ubt_custom_api", apiParam);
+    } else if (modeParam === "yskr") {
+      localStorage.removeItem("ubt_custom_api");
+    }
+
+    window.UBT_MODE = localStorage.getItem("ubt_brand_mode") || "yskr";
+    window.IS_LPK_MODE = window.UBT_MODE === "lpk";
+
     // 1. Deteksi APK Android Anda yang sudah terinstal (tanpa perlu rebuild)
     const isApkAndroid = typeof window.AndroidApp !== "undefined";
 
@@ -48,8 +65,8 @@
   <section id="view-login" class="view active">
     <div class="login-wrapper">
       <div class="card login-card">
-        <img src="img/logo_yskr.png" alt="Logo YSKR UBT" class="login-logo">
-        <h1 class="app-title">YSKR UBT EPS-TOPIK</h1>
+        <img id="login-logo-img" src="img/logo_yskr.png" alt="Logo UBT" class="login-logo">
+        <h1 id="login-app-title" class="app-title">YSKR UBT EPS-TOPIK</h1>
         <p class="app-subtitle">Simulasi Ubiquitous-Based Test (UBT)</p>
 
         <form id="form-login" autocomplete="off">
@@ -62,7 +79,7 @@
             <label for="input-password">Kata Sandi</label>
             <div class="password-box">
               <input type="password" id="input-password" placeholder="Masukkan password" required>
-              <button type="button" id="btn-toggle-pass" class="btn-icon" aria-label="Lihat Sandi">👁</button>
+              <button type="button" id="btn-toggle-pass" class="btn-icon" aria-label="Tampilkan Sandi" onclick="toggleSandi()">Tampilkan</button>
             </div>
           </div>
 
@@ -91,7 +108,7 @@
   <section id="view-dashboard" class="view hidden">
     <header class="topbar">
       <div class="topbar-brand">
-        <strong>YSKR UBT</strong>
+        <strong id="dash-brand-title">YSKR UBT</strong>
         <span id="dash-nama-siswa" class="sub-text">Peserta</span>
       </div>
       <button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
@@ -314,7 +331,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- =========================================================
        MODAL: PERBESAR GAMBAR SOAL (#modal-zoom)
        ========================================================= -->
@@ -331,6 +348,51 @@
   </div>
 
   <audio id="global-audio" preload="none"></audio>
+
+  <script>
+    function toggleSandi() {
+      const inputPass = document.getElementById("input-password");
+      const btnPass = document.getElementById("btn-toggle-pass");
+      if (!inputPass || !btnPass) return;
+
+      if (inputPass.type === "password") {
+        inputPass.type = "text";
+        btnPass.textContent = "Sembunyikan";
+        btnPass.setAttribute("aria-label", "Sembunyikan Sandi");
+      } else {
+        inputPass.type = "password";
+        btnPass.textContent = "Tampilkan";
+        btnPass.setAttribute("aria-label", "Tampilkan Sandi");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const isLpk = (localStorage.getItem("ubt_brand_mode") || "yskr") === "lpk";
+
+      if (isLpk) {
+        const titleEl = document.getElementById("login-app-title");
+        const dashBrandEl = document.getElementById("dash-brand-title");
+        const blokirNameEl = document.getElementById("blokir-app-name");
+
+        if (titleEl) titleEl.textContent = "LPK UBT EPS-TOPIK";
+        if (dashBrandEl) dashBrandEl.textContent = "LPK UBT";
+        if (blokirNameEl) blokirNameEl.textContent = "LPK UBT EPS-TOPIK";
+        document.title = "LPK UBT EPS-TOPIK";
+
+        // Sembunyikan opsi pembahasan pada mode LPK
+        const btnPembahasan = document.getElementById("btn-buka-pembahasan");
+        const boxPembahasan = document.getElementById("rev-pembahasan-box");
+        if (btnPembahasan) {
+          btnPembahasan.style.display = "none";
+          btnPembahasan.disabled = true;
+        }
+        if (boxPembahasan) {
+          boxPembahasan.style.display = "none";
+          boxPembahasan.classList.add("hidden");
+        }
+      }
+    });
+  </script>
 
   <script src="js/jszip.min.js"></script>
   <script src="js/storage.js"></script>
