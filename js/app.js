@@ -18,9 +18,30 @@ const globalAudio = document.getElementById("global-audio");
    INISIALISASI SAAT HALAMAN DIMUAT
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
+  terapkanAturanModeLpk();
   pasangEventListener();
   cekSesiTersimpan();
 });
+
+function terapkanAturanModeLpk() {
+  const brandAktif = (
+    window.UBT_MODE ||
+    localStorage.getItem("ubt_brand_mode") ||
+    "yskr"
+  ).toLowerCase();
+  const isLpk = brandAktif === "lpk" || brandAktif.startsWith("lpk");
+
+  window.UBT_MODE = isLpk ? "lpk" : "yskr";
+  window.IS_LPK_MODE = isLpk;
+
+  if (document.body) {
+    if (isLpk) {
+      document.body.classList.add("mode-lpk");
+    } else {
+      document.body.classList.remove("mode-lpk");
+    }
+  }
+}
 
 function cekSesiTersimpan() {
   const raw = sessionStorage.getItem("yskr_ubt_user");
@@ -45,7 +66,7 @@ function tampilkanView(viewId) {
   if (viewId === "view-ujian") {
     window.location.hash = "ujian";
   } else if (window.location.hash === "#ujian") {
-    history.replaceState(null, "", window.location.pathname);
+    history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 }
 
@@ -54,84 +75,156 @@ function tampilkanView(viewId) {
    ========================================================= */
 function pasangEventListener() {
   // Login & Password Toggle
-  document.getElementById("form-login").addEventListener("submit", handleLoginSubmit);
-  document.getElementById("btn-toggle-pass").addEventListener("click", () => {
-    const inp = document.getElementById("input-password");
-    inp.type = inp.type === "password" ? "text" : "password";
-  });
+  const formLogin = document.getElementById("form-login");
+  if (formLogin) formLogin.addEventListener("submit", handleLoginSubmit);
+
+  const btnTogglePass = document.getElementById("btn-toggle-pass");
+  if (btnTogglePass && typeof window.toggleSandi !== "function") {
+    btnTogglePass.addEventListener("click", () => {
+      const inp = document.getElementById("input-password");
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    });
+  }
 
   // Tombol Keluar APK & Logout
-  document.getElementById("btn-keluar-login").addEventListener("click", keluarAplikasi);
-  document.getElementById("btn-keluar-dash").addEventListener("click", keluarAplikasi);
-  document.getElementById("btn-logout").addEventListener("click", () => {
-    sessionStorage.removeItem("yskr_ubt_user");
-    currentUser = null;
-    tampilkanView("view-login");
-  });
+  const btnKeluarLogin = document.getElementById("btn-keluar-login");
+  if (btnKeluarLogin) btnKeluarLogin.addEventListener("click", keluarAplikasi);
+
+  const btnKeluarDash = document.getElementById("btn-keluar-dash");
+  if (btnKeluarDash) btnKeluarDash.addEventListener("click", keluarAplikasi);
+
+  const btnLogout = document.getElementById("btn-logout");
+  if (btnLogout) {
+    btnLogout.addEventListener("click", () => {
+      sessionStorage.removeItem("yskr_ubt_user");
+      currentUser = null;
+      tampilkanView("view-login");
+    });
+  }
 
   // Dashboard
-  document.getElementById("btn-refresh-katalog").addEventListener("click", muatDaftarPaket);
-  document.getElementById("btn-kirim-antrean").addEventListener("click", sinkronkanAntreanNilai);
+  const btnRefresh = document.getElementById("btn-refresh-katalog");
+  if (btnRefresh) btnRefresh.addEventListener("click", muatDaftarPaket);
+
+  const btnAntrean = document.getElementById("btn-kirim-antrean");
+  if (btnAntrean) btnAntrean.addEventListener("click", sinkronkanAntreanNilai);
 
   // Navigasi Ruang Ujian
-  document.getElementById("btn-prev").addEventListener("click", () => pindahSoal(examState.indexAktif - 1));
-  document.getElementById("btn-next").addEventListener("click", () => pindahSoal(examState.indexAktif + 1));
-  document.getElementById("btn-ragu").addEventListener("click", toggleRagu);
-  document.getElementById("btn-selesai").addEventListener("click", konfirmasiSelesaiUjian);
-  document.getElementById("btn-buka-grid").addEventListener("click", bukaModalGrid);
-  document.getElementById("btn-tutup-grid").addEventListener("click", () => {
-    document.getElementById("modal-grid").classList.add("hidden");
+  const btnPrev = document.getElementById("btn-prev");
+  if (btnPrev) btnPrev.addEventListener("click", () => {
+    if (examState) pindahSoal(examState.indexAktif - 1);
   });
+
+  const btnNext = document.getElementById("btn-next");
+  if (btnNext) btnNext.addEventListener("click", () => {
+    if (examState) pindahSoal(examState.indexAktif + 1);
+  });
+
+  const btnRagu = document.getElementById("btn-ragu");
+  if (btnRagu) btnRagu.addEventListener("click", toggleRagu);
+
+  const btnSelesai = document.getElementById("btn-selesai");
+  if (btnSelesai) btnSelesai.addEventListener("click", konfirmasiSelesaiUjian);
+
+  const btnBukaGrid = document.getElementById("btn-buka-grid");
+  if (btnBukaGrid) btnBukaGrid.addEventListener("click", bukaModalGrid);
+
+  const btnTutupGrid = document.getElementById("btn-tutup-grid");
+  if (btnTutupGrid) {
+    btnTutupGrid.addEventListener("click", () => {
+      const modalGrid = document.getElementById("modal-grid");
+      if (modalGrid) modalGrid.classList.add("hidden");
+    });
+  }
 
   // Layar Hasil Akhir
-  document.getElementById("btn-buka-review").addEventListener("click", () => mulaiModeReview(false));
-  document.getElementById("btn-buka-pembahasan").addEventListener("click", () => mulaiModeReview(true));
-  document.getElementById("btn-ke-dashboard").addEventListener("click", () => {
-    hentikanAudio();
-    UBTStorage.bersihkanSemuaBlobUrl();
-    examState = null;
-    reviewState = null;
-    bukaDashboard();
-  });
+  const btnBukaReview = document.getElementById("btn-buka-review");
+  if (btnBukaReview) btnBukaReview.addEventListener("click", () => mulaiModeReview(false));
+
+  const btnBukaPembahasan = document.getElementById("btn-buka-pembahasan");
+  if (btnBukaPembahasan) btnBukaPembahasan.addEventListener("click", () => mulaiModeReview(true));
+
+  const btnKeDash = document.getElementById("btn-ke-dashboard");
+  if (btnKeDash) {
+    btnKeDash.addEventListener("click", () => {
+      hentikanAudio();
+      UBTStorage.bersihkanSemuaBlobUrl();
+      examState = null;
+      reviewState = null;
+      bukaDashboard();
+    });
+  }
 
   // Navigasi Layar Review & Pembahasan
-  document.getElementById("btn-rev-prev").addEventListener("click", () => renderSoalReview(reviewState.indexAktif - 1));
-  document.getElementById("btn-rev-next").addEventListener("click", () => renderSoalReview(reviewState.indexAktif + 1));
-  document.getElementById("btn-tutup-review").addEventListener("click", () => {
-    hentikanAudio();
-    tampilkanView("view-hasil");
+  const btnRevPrev = document.getElementById("btn-rev-prev");
+  if (btnRevPrev) btnRevPrev.addEventListener("click", () => {
+    if (reviewState) renderSoalReview(reviewState.indexAktif - 1);
   });
 
-  // Event Selesai Pemutaran Audio Global
-  globalAudio.addEventListener("ended", () => {
-    if (currentAudioPlayState && typeof currentAudioPlayState.onEnded === "function") {
-      currentAudioPlayState.onEnded();
-    }
-    currentAudioPlayState = null;
+  const btnRevNext = document.getElementById("btn-rev-next");
+  if (btnRevNext) btnRevNext.addEventListener("click", () => {
+    if (reviewState) renderSoalReview(reviewState.indexAktif + 1);
   });
+
+  const btnTutupReview = document.getElementById("btn-tutup-review");
+  if (btnTutupReview) {
+    btnTutupReview.addEventListener("click", () => {
+      hentikanAudio();
+      tampilkanView("view-hasil");
+    });
+  }
+
+  // Event Selesai Pemutaran Audio Global
+  if (globalAudio) {
+    globalAudio.addEventListener("ended", () => {
+      if (currentAudioPlayState && typeof currentAudioPlayState.onEnded === "function") {
+        currentAudioPlayState.onEnded();
+      }
+      currentAudioPlayState = null;
+    });
+  }
 
   // Deteksi Keluar Layar / Pindah Aplikasi (Toleransi 3x)
   document.addEventListener("visibilitychange", handlePelanggaranLayar);
 
-     // Zoom Gambar Stimulus (Ruang Ujian & Review)
-  document.getElementById("soal-gambar").addEventListener("click", (e) => {
-    if (e.target.src) bukaModalZoom(e.target.src);
-  });
-  document.getElementById("rev-gambar").addEventListener("click", (e) => {
-    if (e.target.src) bukaModalZoom(e.target.src);
-  });
+  // Zoom Gambar Stimulus (Ruang Ujian & Review)
+  const soalImg = document.getElementById("soal-gambar");
+  if (soalImg) {
+    soalImg.addEventListener("click", (e) => {
+      if (e.target && e.target.src) bukaModalZoom(e.target.src);
+    });
+  }
+
+  const revImg = document.getElementById("rev-gambar");
+  if (revImg) {
+    revImg.addEventListener("click", (e) => {
+      if (e.target && e.target.src) bukaModalZoom(e.target.src);
+    });
+  }
 
   // Kontrol Modal Zoom
-  document.getElementById("btn-tutup-zoom").addEventListener("click", () => {
-    document.getElementById("modal-zoom").classList.add("hidden");
-  });
-  document.getElementById("modal-zoom").addEventListener("click", (e) => {
-    if (e.target.id === "modal-zoom") {
-      document.getElementById("modal-zoom").classList.add("hidden");
-    }
-  });
-  document.getElementById("btn-zoom-toggle").addEventListener("click", togglePerbesaranZoom);
-  document.getElementById("zoom-img-target").addEventListener("click", togglePerbesaranZoom);
+  const btnTutupZoom = document.getElementById("btn-tutup-zoom");
+  if (btnTutupZoom) {
+    btnTutupZoom.addEventListener("click", () => {
+      const modalZoom = document.getElementById("modal-zoom");
+      if (modalZoom) modalZoom.classList.add("hidden");
+    });
+  }
+
+  const modalZoom = document.getElementById("modal-zoom");
+  if (modalZoom) {
+    modalZoom.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "modal-zoom") {
+        modalZoom.classList.add("hidden");
+      }
+    });
+  }
+
+  const btnZoomToggle = document.getElementById("btn-zoom-toggle");
+  if (btnZoomToggle) btnZoomToggle.addEventListener("click", togglePerbesaranZoom);
+
+  const zoomImgTarget = document.getElementById("zoom-img-target");
+  if (zoomImgTarget) zoomImgTarget.addEventListener("click", togglePerbesaranZoom);
 }
 
 function keluarAplikasi() {
@@ -179,6 +272,7 @@ async function handleLoginSubmit(e) {
 }
 
 async function bukaDashboard() {
+  terapkanAturanModeLpk();
   tampilkanView("view-dashboard");
   document.getElementById("dash-nama-siswa").innerText = currentUser.nama_lengkap;
   document.getElementById("dash-username").innerText = currentUser.username;
@@ -368,6 +462,7 @@ async function mulaiUjianDariLokal(kodeSet) {
     return;
   }
 
+  terapkanAturanModeLpk();
   UBTStorage.bersihkanSemuaBlobUrl();
   const soalJson = paket.soal_json;
   const mediaBlobs = paket.media_blobs || {};
@@ -459,7 +554,7 @@ function pindahSoal(indexBaru) {
   badgeBagian.className = `badge ${s.bagian === "Reading" ? "badge-read" : "badge-list"}`;
 
   // Stimulus soal
-  document.getElementById("soal-instruksi").innerText = s.instruksi || "";
+  document.getElementById("soal-instruksi").innerHTML = s.instruksi || "";
 
   const teksEl = document.getElementById("soal-teks");
   if (s.teks_soal) {
@@ -526,15 +621,18 @@ function renderOpsiUjian(soal, idxSoal) {
     soal.opsi_gambar_urls.forEach((imgUrl, idxOpsi) => {
       const card = document.createElement("div");
       card.className = `opsi-card-img ${jawabanAktif === idxOpsi ? "selected" : ""}`;
-            card.innerHTML = `
+      card.innerHTML = `
         <button type="button" class="btn-zoom-opsi" aria-label="Perbesar">🔍</button>
         <span class="opsi-num">${idxOpsi + 1}</span>
         <img src="${imgUrl}" alt="Opsi ${idxOpsi + 1}">
       `;
-      card.querySelector(".btn-zoom-opsi").onclick = (e) => {
-        e.stopPropagation();
-        bukaModalZoom(imgUrl);
-      };
+      const btnZoom = card.querySelector(".btn-zoom-opsi");
+      if (btnZoom) {
+        btnZoom.onclick = (e) => {
+          e.stopPropagation();
+          bukaModalZoom(imgUrl);
+        };
+      }
       card.onclick = () => pilihJawaban(idxSoal, idxOpsi);
       container.appendChild(card);
     });
@@ -593,10 +691,11 @@ function pilihJawaban(idxSoal, idxOpsi) {
 }
 
 function toggleRagu() {
+  if (!examState) return;
   const idx = examState.indexAktif;
   examState.ragu_list[idx] = !examState.ragu_list[idx];
   const btn = document.getElementById("btn-ragu");
-  btn.innerText = examState.ragu_list[idx] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
+  if (btn) btn.innerText = examState.ragu_list[idx] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
 }
 
 function putarAudioFile(url, onEndedCallback) {
@@ -605,7 +704,7 @@ function putarAudioFile(url, onEndedCallback) {
   globalAudio.src = url;
   globalAudio.play().catch(() => {
     if (typeof onEndedCallback === "function") onEndedCallback();
-     currentAudioPlayState = null;
+    currentAudioPlayState = null;
   });
 }
 
@@ -619,6 +718,7 @@ function hentikanAudio() {
 }
 
 function bukaModalGrid() {
+  if (!examState) return;
   const container = document.getElementById("grid-nomor-container");
   container.innerHTML = "";
 
@@ -661,6 +761,7 @@ function mulaiTimerUjian() {
 }
 
 function updateTampilanTimer() {
+  if (!examState) return;
   const menit = Math.floor(Math.max(0, examState.sisa_detik) / 60);
   const detik = Math.max(0, examState.sisa_detik) % 60;
   const el = document.getElementById("exam-timer");
@@ -696,6 +797,7 @@ function handlePelanggaranLayar() {
    MODUL 5: PENILAIAN SKALA 100 & SINKRONISASI SERVER
    ========================================================= */
 function konfirmasiSelesaiUjian() {
+  if (!examState) return;
   const kosong = examState.jawaban_siswa.filter((j) => j === null).length;
   const pesan = kosong > 0
     ? `Masih ada ${kosong} soal yang belum dijawab. Yakin ingin mengakhiri ujian sekarang?`
@@ -751,8 +853,10 @@ async function selesaikanUjian(otomatis) {
     indexAktif: 0
   };
 
-  // Cek apakah file pembahasan/SET_XXX.json tersedia di server GitHub Pages
-  cekKetersediaanPembahasan(examState.kode_set);
+  // Cek apakah file pembahasan/SET_XXX.json tersedia di server GitHub Pages (jika bukan mode LPK)
+  if (!window.IS_LPK_MODE) {
+    cekKetersediaanPembahasan(examState.kode_set);
+  }
 
   // Kirim skor ke Google Sheets
   const payloadNilai = {
@@ -794,6 +898,7 @@ async function kirimSkorKeServer(payload) {
    ========================================================= */
 async function cekKetersediaanPembahasan(kodeSet) {
   const btnPembahasan = document.getElementById("btn-buka-pembahasan");
+  if (!btnPembahasan) return;
   btnPembahasan.disabled = true;
   btnPembahasan.innerText = "📖 Memeriksa pembahasan...";
 
@@ -817,6 +922,7 @@ async function cekKetersediaanPembahasan(kodeSet) {
 
 function mulaiModeReview(denganPembahasan) {
   if (!reviewState) return;
+  if (denganPembahasan && window.IS_LPK_MODE) return;
   reviewState.mode_pembahasan = denganPembahasan;
   document.getElementById("rev-judul-mode").innerText = denganPembahasan ? "PEMBAHASAN SOAL" : "REVIEW JAWABAN";
   tampilkanView("view-review");
@@ -848,7 +954,7 @@ function renderSoalReview(idx) {
   }
 
   // Stimulus
-  document.getElementById("rev-instruksi").innerText = s.instruksi || "";
+  document.getElementById("rev-instruksi").innerHTML = s.instruksi || "";
   const teksEl = document.getElementById("rev-teks");
   if (s.teks_soal) {
     teksEl.innerHTML = s.teks_soal;
@@ -876,7 +982,7 @@ function renderSoalReview(idx) {
   // Render Opsi (Mode Review: hanya tandai jawaban siswa; Mode Pembahasan: tampilkan juga kunci benar)
   const opsiContainer = document.getElementById("rev-opsi-container");
   opsiContainer.innerHTML = "";
-  const tampilKunci = reviewState.mode_pembahasan;
+  const tampilKunci = reviewState.mode_pembahasan && !window.IS_LPK_MODE;
 
   if (s.mode_opsi === "gambar") {
     opsiContainer.className = "opsi-grid-gambar";
@@ -886,16 +992,19 @@ function renderSoalReview(idx) {
       if (i === jwbSiswa) card.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) card.classList.add("opsi-correct");
 
-                  card.innerHTML = `
+      card.innerHTML = `
         <button type="button" class="btn-zoom-opsi" aria-label="Perbesar">🔍</button>
         <span class="opsi-num">${i + 1}</span>
         <img src="${imgUrl}" alt="Opsi ${i + 1}">
       `;
 
-      card.querySelector(".btn-zoom-opsi").onclick = (e) => {
-        e.stopPropagation();
-        bukaModalZoom(imgUrl);
-      };
+      const btnZoom = card.querySelector(".btn-zoom-opsi");
+      if (btnZoom) {
+        btnZoom.onclick = (e) => {
+          e.stopPropagation();
+          bukaModalZoom(imgUrl);
+        };
+      }
 
       opsiContainer.appendChild(card);
     });
@@ -910,7 +1019,6 @@ function renderSoalReview(idx) {
       row.innerHTML = `
         <div class="opsi-audio-pilih">
           <span class="opsi-num">${i + 1}</span>
-          <span>Pilihan ${i + 1}</span>
         </div>
       `;
       const btnAud = document.createElement("button");
@@ -934,9 +1042,9 @@ function renderSoalReview(idx) {
     });
   }
 
-  // Kotak Penjelasan Pembahasan (Hanya saat mode pembahasan aktif)
+  // Kotak Penjelasan Pembahasan (Hanya saat mode pembahasan aktif dan bukan mode LPK)
   const boxPembahasan = document.getElementById("rev-pembahasan-box");
-  if (reviewState.mode_pembahasan && reviewState.data_pembahasan) {
+  if (reviewState.mode_pembahasan && !window.IS_LPK_MODE && reviewState.data_pembahasan) {
     boxPembahasan.classList.remove("hidden");
     const info = reviewState.data_pembahasan[String(s.id_asli)];
 
@@ -1018,33 +1126,38 @@ function bukaModalZoom(srcUrl) {
   const imgTarget = document.getElementById("zoom-img-target");
   const btnToggle = document.getElementById("btn-zoom-toggle");
   const scrollArea = document.getElementById("zoom-scroll-area");
+  const modalZoom = document.getElementById("modal-zoom");
+  if (!imgTarget || !modalZoom) return;
 
   imgTarget.src = srcUrl;
   imgTarget.classList.remove("zoomed");
-  btnToggle.innerText = "🔍 Perbesar 2x";
-  scrollArea.scrollTop = 0;
-scrollArea.scrollLeft = 0;
-scrollArea.style.alignItems = "center";
-scrollArea.style.justifyContent = "center";
+  if (btnToggle) btnToggle.innerText = "🔍 Perbesar 2x";
+  if (scrollArea) {
+    scrollArea.scrollTop = 0;
+    scrollArea.scrollLeft = 0;
+    scrollArea.style.alignItems = "center";
+    scrollArea.style.justifyContent = "center";
+  }
 
-
-  document.getElementById("modal-zoom").classList.remove("hidden");
+  modalZoom.classList.remove("hidden");
 }
 
 function togglePerbesaranZoom() {
   const imgTarget = document.getElementById("zoom-img-target");
   const btnToggle = document.getElementById("btn-zoom-toggle");
   const scrollArea = document.getElementById("zoom-scroll-area");
+  if (!imgTarget) return;
 
   const aktifZoom = imgTarget.classList.toggle("zoomed");
-  btnToggle.innerText = aktifZoom ? "🔍 Ukuran Normal" : "🔍 Perbesar 2x";
+  if (btnToggle) btnToggle.innerText = aktifZoom ? "🔍 Ukuran Normal" : "🔍 Perbesar 2x";
 
-  if (aktifZoom) {
-    scrollArea.style.alignItems = "flex-start";
-    scrollArea.style.justifyContent = "flex-start";
-  } else {
-    scrollArea.style.alignItems = "center";
-    scrollArea.style.justifyContent = "center";
+  if (scrollArea) {
+    if (aktifZoom) {
+      scrollArea.style.alignItems = "flex-start";
+      scrollArea.style.justifyContent = "flex-start";
+    } else {
+      scrollArea.style.alignItems = "center";
+      scrollArea.style.justifyContent = "center";
+    }
   }
 }
-
