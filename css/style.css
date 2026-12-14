@@ -1274,4 +1274,10 @@ u {
   display: none !important;
 }
 
+/* Sembunyikan tombol Ragu khusus pada mode LPK */
+body.mode-lpk #btn-ragu {
+  display: none !important;
+}
+
+
 }
