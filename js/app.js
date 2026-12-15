@@ -1,7 +1,12 @@
 /* =========================================================
    KONFIGURASI UTAMA SERVER API (GOOGLE APPS SCRIPT)
    ========================================================= */
-const API_URL = "https://script.google.com/macros/s/AKfycbzhfyoIovAHT967k99FEZBasatKeBQwQtRT4jDOvwXj0TdHCIonGj5iJSvXDOO9ULWqjw/exec";
+const API_URL_YSKR = "https://script.google.com/macros/s/AKfycbzhfyoIovAHT967k99FEZBasatKeBQwQtRT4jDOvwXj0TdHCIonGj5iJSvXDOO9ULWqjw/exec";
+const API_URL_LPK  = "https://script.google.com/macros/s/AKfycbzuyf0XcOgvasY587VmUH720kGkKakQ7-UuHechArfv40c3Eiavwal8GtB-whq2ZfEQ/exec";
+
+function getApiUrl() {
+  return window.IS_LPK_MODE ? API_URL_LPK : API_URL_YSKR;
+}
 
 /* =========================================================
    STATE GLOBAL APLIKASI
@@ -23,7 +28,72 @@ document.addEventListener("DOMContentLoaded", () => {
   cekSesiTersimpan();
 });
 
+function getSessionStorageKey() {
+  return window.IS_LPK_MODE ? "lpk_ubt_user" : "yskr_ubt_user";
+}
+
+function getCheckpointKey(kodeSet) {
+  if (!currentUser || !currentUser.username || !kodeSet) return null;
+  const mode = window.IS_LPK_MODE ? "lpk" : "yskr";
+  return `ubt_resume_${mode}_${currentUser.username.toLowerCase()}_${kodeSet.toUpperCase()}`;
+}
+
+function simpanCheckpointUjian() {
+  if (!examState || examState.selesai || !currentUser) return;
+  const key = getCheckpointKey(examState.kode_set);
+  if (!key) return;
+  try {
+    const snapshot = {
+      kode_set: examState.kode_set,
+      tipe_soal: examState.tipe_soal,
+      sisa_detik: examState.sisa_detik,
+      jawaban_siswa: examState.jawaban_siswa,
+      ragu_list: examState.ragu_list,
+      audio_terpakai: examState.audio_terpakai,
+      indexAktif: examState.indexAktif,
+      pelanggaran_layar: examState.pelanggaran_layar,
+      saved_at: Date.now()
+    };
+    localStorage.setItem(key, JSON.stringify(snapshot));
+  } catch (e) {}
+}
+
+function muatCheckpointUjian(kodeSet) {
+  const key = getCheckpointKey(kodeSet);
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || data.kode_set !== kodeSet || typeof data.sisa_detik !== "number" || data.sisa_detik <= 0) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return data;
+  } catch (e) {
+    localStorage.removeItem(key);
+    return null;
+  }
+}
+
+function hapusCheckpointUjian(kodeSet) {
+  const key = getCheckpointKey(kodeSet);
+  if (!key) return;
+  try {
+    localStorage.removeItem(key);
+  } catch (e) {}
+}
+
 function terapkanAturanModeLpk() {
+  const params = new URLSearchParams(window.location.search);
+  const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
+
+  if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
+    localStorage.setItem("ubt_brand_mode", "lpk");
+  } else if (modeParam === "yskr") {
+    localStorage.setItem("ubt_brand_mode", "yskr");
+  }
+
   const brandAktif = (
     window.UBT_MODE ||
     localStorage.getItem("ubt_brand_mode") ||
@@ -41,17 +111,26 @@ function terapkanAturanModeLpk() {
       document.body.classList.remove("mode-lpk");
     }
   }
+
+  // Hapus tombol pembahasan secara permanen jika mode LPK aktif
+  if (isLpk) {
+    const btnPembahasan = document.getElementById("btn-buka-pembahasan");
+    if (btnPembahasan) {
+      btnPembahasan.remove();
+    }
+  }
 }
 
 function cekSesiTersimpan() {
-  const raw = sessionStorage.getItem("yskr_ubt_user");
+  const key = getSessionStorageKey();
+  const raw = sessionStorage.getItem(key);
   if (raw) {
     try {
       currentUser = JSON.parse(raw);
       bukaDashboard();
       return;
     } catch (e) {
-      sessionStorage.removeItem("yskr_ubt_user");
+      sessionStorage.removeItem(key);
     }
   }
   tampilkanView("view-login");
@@ -96,7 +175,7 @@ function pasangEventListener() {
   const btnLogout = document.getElementById("btn-logout");
   if (btnLogout) {
     btnLogout.addEventListener("click", () => {
-      sessionStorage.removeItem("yskr_ubt_user");
+      sessionStorage.removeItem(getSessionStorageKey());
       currentUser = null;
       tampilkanView("view-login");
     });
@@ -142,7 +221,13 @@ function pasangEventListener() {
   if (btnBukaReview) btnBukaReview.addEventListener("click", () => mulaiModeReview(false));
 
   const btnBukaPembahasan = document.getElementById("btn-buka-pembahasan");
-  if (btnBukaPembahasan) btnBukaPembahasan.addEventListener("click", () => mulaiModeReview(true));
+  if (btnBukaPembahasan) {
+    if (window.IS_LPK_MODE) {
+      btnBukaPembahasan.remove();
+    } else {
+      btnBukaPembahasan.addEventListener("click", () => mulaiModeReview(true));
+    }
+  }
 
   const btnKeDash = document.getElementById("btn-ke-dashboard");
   if (btnKeDash) {
@@ -184,8 +269,13 @@ function pasangEventListener() {
     });
   }
 
-  // Deteksi Keluar Layar / Pindah Aplikasi (Toleransi 3x)
-  document.addEventListener("visibilitychange", handlePelanggaranLayar);
+  // Deteksi Keluar Layar / Pindah Aplikasi (Toleransi 3x) & Simpan Checkpoint
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) simpanCheckpointUjian();
+    handlePelanggaranLayar();
+  });
+  window.addEventListener("pagehide", simpanCheckpointUjian);
+  window.addEventListener("beforeunload", simpanCheckpointUjian);
 
   // Zoom Gambar Stimulus (Ruang Ujian & Review)
   const soalImg = document.getElementById("soal-gambar");
@@ -250,13 +340,13 @@ async function handleLoginSubmit(e) {
   btnLogin.innerText = "Memverifikasi akun...";
 
   try {
-    const url = `${API_URL}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+    const url = `${getApiUrl()}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
     const res = await fetch(url);
     const data = await res.json();
 
     if (data.status === "success" && data.user) {
       currentUser = data.user;
-      sessionStorage.setItem("yskr_ubt_user", JSON.stringify(currentUser));
+      sessionStorage.setItem(getSessionStorageKey(), JSON.stringify(currentUser));
       bukaDashboard();
     } else {
       errBox.innerText = data.message || "Gagal masuk. Periksa kembali username dan password.";
@@ -278,6 +368,17 @@ async function bukaDashboard() {
   document.getElementById("dash-username").innerText = currentUser.username;
   cekAntreanOffline();
   await muatDaftarPaket();
+
+  // Auto-resume otomatis jika ada ujian yang terputus (HP crash / force close)
+  const daftarDiizinkan = currentUser.paket || [];
+  const tersimpanKeys = await UBTStorage.daftarPaketTersimpan();
+  for (const pkt of daftarDiizinkan) {
+    const kode = pkt.kode_set;
+    if (tersimpanKeys.includes(kode) && muatCheckpointUjian(kode)) {
+      await mulaiUjianDariLokal(kode);
+      return;
+    }
+  }
 }
 
 function cekAntreanOffline() {
@@ -399,7 +500,7 @@ async function prosesUnduhPaket(kodeSet, btnElement) {
   progText.innerText = "Meminta izin unduhan ke server...";
 
   try {
-    const urlApi = `${API_URL}?action=get_download_url&username=${encodeURIComponent(currentUser.username)}&kode_set=${encodeURIComponent(kodeSet)}`;
+    const urlApi = `${getApiUrl()}?action=get_download_url&username=${encodeURIComponent(currentUser.username)}&kode_set=${encodeURIComponent(kodeSet)}`;
     const res = await fetch(urlApi);
     const info = await res.json();
 
@@ -426,6 +527,7 @@ function konfirmasiHapusPaket(kodeSet) {
     "Hapus Paket Lokal?",
     `File soal dan audio ${kodeSet} akan dihapus dari memori HP. Anda dapat mengunduhnya kembali kapan saja.`,
     async () => {
+      hapusCheckpointUjian(kodeSet);
       await UBTStorage.hapusPaket(kodeSet);
       await muatDaftarPaket();
     }
@@ -514,26 +616,38 @@ async function mulaiUjianDariLokal(kodeSet) {
     };
   });
 
+  const checkpoint = muatCheckpointUjian(kodeSet);
+  const validCheckpoint = checkpoint &&
+    Array.isArray(checkpoint.jawaban_siswa) &&
+    checkpoint.jawaban_siswa.length === daftarSoalSesi.length;
+
   examState = {
     kode_set: kodeSet,
     tipe_soal: tipeAktif,
     bobot_per_soal: Number(meta.bobot_per_soal) || 2.5,
     nilai_lulus: Number(meta.nilai_lulus) || 80,
     batas_putar: Number(meta.batas_putar_audio) || 1,
-    sisa_detik: (Number(meta.durasi_menit) || 50) * 60,
+    sisa_detik: validCheckpoint ? checkpoint.sisa_detik : (Number(meta.durasi_menit) || 50) * 60,
     soal_list: daftarSoalSesi,
-    jawaban_siswa: new Array(daftarSoalSesi.length).fill(null),
-    ragu_list: new Array(daftarSoalSesi.length).fill(false),
-    audio_terpakai: {}, // key: "soal_1" atau "opsi_26_0" -> jumlah putar
-    indexAktif: 0,
-    pelanggaran_layar: 0,
+    jawaban_siswa: validCheckpoint ? checkpoint.jawaban_siswa : new Array(daftarSoalSesi.length).fill(null),
+    ragu_list: validCheckpoint && Array.isArray(checkpoint.ragu_list)
+      ? checkpoint.ragu_list
+      : new Array(daftarSoalSesi.length).fill(false),
+    audio_terpakai: validCheckpoint && checkpoint.audio_terpakai ? checkpoint.audio_terpakai : {},
+    indexAktif: validCheckpoint && typeof checkpoint.indexAktif === "number"
+      ? Math.min(Math.max(0, checkpoint.indexAktif), daftarSoalSesi.length - 1)
+      : 0,
+    pelanggaran_layar: validCheckpoint && typeof checkpoint.pelanggaran_layar === "number"
+      ? checkpoint.pelanggaran_layar
+      : 0,
     selesai: false
   };
 
+  simpanCheckpointUjian();
   document.getElementById("exam-tipe-badge").innerText = `Tipe ${tipeAktif}`;
   tampilkanView("view-ujian");
   mulaiTimerUjian();
-  pindahSoal(0);
+  pindahSoal(examState.indexAktif);
 }
 
 /* =========================================================
@@ -543,6 +657,7 @@ function pindahSoal(indexBaru) {
   if (!examState || indexBaru < 0 || indexBaru >= examState.soal_list.length) return;
   hentikanAudio();
   examState.indexAktif = indexBaru;
+  simpanCheckpointUjian();
 
   const s = examState.soal_list[indexBaru];
   const total = examState.soal_list.length;
@@ -588,6 +703,7 @@ function pindahSoal(indexBaru) {
     btnPlay.onclick = () => {
       if ((examState.audio_terpakai[kunciAudio] || 0) >= examState.batas_putar) return;
       examState.audio_terpakai[kunciAudio] = (examState.audio_terpakai[kunciAudio] || 0) + 1;
+      simpanCheckpointUjian();
       btnPlay.disabled = true;
       btnPlay.innerText = "🔊 Memutar...";
       statusQuota.innerText = "Sisa: 0x";
@@ -660,6 +776,7 @@ function renderOpsiUjian(soal, idxSoal) {
         e.stopPropagation();
         if ((examState.audio_terpakai[kunciOpsiAud] || 0) >= examState.batas_putar) return;
         examState.audio_terpakai[kunciOpsiAud] = (examState.audio_terpakai[kunciOpsiAud] || 0) + 1;
+        simpanCheckpointUjian();
         btnAud.disabled = true;
         btnAud.innerText = "🔊...";
 
@@ -687,6 +804,7 @@ function renderOpsiUjian(soal, idxSoal) {
 
 function pilihJawaban(idxSoal, idxOpsi) {
   examState.jawaban_siswa[idxSoal] = idxOpsi;
+  simpanCheckpointUjian();
   renderOpsiUjian(examState.soal_list[idxSoal], idxSoal);
 }
 
@@ -694,6 +812,7 @@ function toggleRagu() {
   if (!examState) return;
   const idx = examState.indexAktif;
   examState.ragu_list[idx] = !examState.ragu_list[idx];
+  simpanCheckpointUjian();
   const btn = document.getElementById("btn-ragu");
   if (btn) btn.innerText = examState.ragu_list[idx] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
 }
@@ -751,6 +870,9 @@ function mulaiTimerUjian() {
       return;
     }
     examState.sisa_detik--;
+    if (examState.sisa_detik % 5 === 0) {
+      simpanCheckpointUjian();
+    }
     updateTampilanTimer();
 
     if (examState.sisa_detik <= 0) {
@@ -776,6 +898,7 @@ function handlePelanggaranLayar() {
   if (!examState || examState.selesai) return;
   if (document.hidden) {
     examState.pelanggaran_layar++;
+    simpanCheckpointUjian();
     const ke = examState.pelanggaran_layar;
 
     if (ke >= 3) {
@@ -809,6 +932,7 @@ function konfirmasiSelesaiUjian() {
 async function selesaikanUjian(otomatis) {
   if (!examState || examState.selesai) return;
   examState.selesai = true;
+  hapusCheckpointUjian(examState.kode_set);
   clearInterval(timerInterval);
   hentikanAudio();
 
@@ -854,7 +978,10 @@ async function selesaikanUjian(otomatis) {
   };
 
   // Cek apakah file pembahasan/SET_XXX.json tersedia di server GitHub Pages (jika bukan mode LPK)
-  if (!window.IS_LPK_MODE) {
+  if (window.IS_LPK_MODE) {
+    const btnPembahasan = document.getElementById("btn-buka-pembahasan");
+    if (btnPembahasan) btnPembahasan.remove();
+  } else {
     cekKetersediaanPembahasan(examState.kode_set);
   }
 
@@ -863,6 +990,7 @@ async function selesaikanUjian(otomatis) {
     action: "submit_nilai",
     username: currentUser.username,
     nama_lengkap: currentUser.nama_lengkap,
+    kelas: currentUser.kelas || "",
     kode_set: examState.kode_set,
     tipe_soal: examState.tipe_soal,
     skor_reading: skorReading,
@@ -885,7 +1013,7 @@ async function selesaikanUjian(otomatis) {
 async function kirimSkorKeServer(payload) {
   try {
     const params = new URLSearchParams(payload).toString();
-    const res = await fetch(`${API_URL}?${params}`);
+    const res = await fetch(`${getApiUrl()}?${params}`);
     const data = await res.json();
     return data.status === "success";
   } catch (e) {
@@ -897,6 +1025,7 @@ async function kirimSkorKeServer(payload) {
    MODUL 6: REVIEW JAWABAN & PEMBAHASAN TERPISAH
    ========================================================= */
 async function cekKetersediaanPembahasan(kodeSet) {
+  if (window.IS_LPK_MODE) return;
   const btnPembahasan = document.getElementById("btn-buka-pembahasan");
   if (!btnPembahasan) return;
   btnPembahasan.disabled = true;
