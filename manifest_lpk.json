@@ -1,0 +1,25 @@
+{
+  "name": "LPK BUSAN UBT EPS-TOPIK",
+  "short_name": "LPK BUSAN UBT",
+  "description": "Simulasi Ujian UBT EPS-TOPIK - LPK BUSAN",
+  "start_url": "./?mode=lpk",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "img/logo_lpk.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/logo_lpk.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
