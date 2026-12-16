@@ -57,6 +57,10 @@
     // Jika dibuka dari browser biasa, kunci tampilan aplikasi
     if (!isApkAndroid && !isPwaIphone) {
       document.addEventListener("DOMContentLoaded", function() {
+        if (window.IS_LPK_MODE) {
+          const blokirEl = document.getElementById("blokir-app-name");
+          if (blokirEl) blokirEl.textContent = "LPK UBT EPS-TOPIK";
+        }
         const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
         document.body.innerHTML = pesanBlokir;
         document.getElementById("layar-blokir").style.display = "block";
@@ -377,10 +381,17 @@
 
       if (isLpk) {
         document.body.classList.add("mode-lpk");
+        const logoEl = document.getElementById("login-logo-img");
+        const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
         const titleEl = document.getElementById("login-app-title");
         const dashBrandEl = document.getElementById("dash-brand-title");
         const blokirNameEl = document.getElementById("blokir-app-name");
 
+        if (logoEl) {
+          logoEl.src = "img/logo_lpk.png";
+          logoEl.alt = "Logo LPK UBT";
+        }
+        if (appleIconEl) appleIconEl.href = "img/logo_lpk.png";
         if (titleEl) titleEl.textContent = "LPK UBT EPS-TOPIK";
         if (dashBrandEl) dashBrandEl.textContent = "LPK UBT";
         if (blokirNameEl) blokirNameEl.textContent = "LPK UBT EPS-TOPIK";
