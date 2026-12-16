@@ -344,8 +344,14 @@ async function handleLoginSubmit(e) {
     const res = await fetch(url);
     const data = await res.json();
 
-    if (data.status === "success" && data.user) {
+    const isSuksesLogin = data.status === "success" || data.status === "ok";
+    if (isSuksesLogin && data.user) {
       currentUser = data.user;
+      if (!Array.isArray(currentUser.paket)) {
+        currentUser.paket = Array.isArray(data.paket_tersedia)
+          ? data.paket_tersedia
+          : (Array.isArray(currentUser.paket_tersedia) ? currentUser.paket_tersedia : []);
+      }
       sessionStorage.setItem(getSessionStorageKey(), JSON.stringify(currentUser));
       bukaDashboard();
     } else {
@@ -504,7 +510,7 @@ async function prosesUnduhPaket(kodeSet, btnElement) {
     const res = await fetch(urlApi);
     const info = await res.json();
 
-    if (info.status !== "success" || !info.download_url) {
+    if ((info.status !== "success" && info.status !== "ok") || !info.download_url) {
       throw new Error(info.message || "Gagal mendapatkan tautan unduhan.");
     }
 
@@ -1015,7 +1021,7 @@ async function kirimSkorKeServer(payload) {
     const params = new URLSearchParams(payload).toString();
     const res = await fetch(`${getApiUrl()}?${params}`);
     const data = await res.json();
-    return data.status === "success";
+    return data.status === "success" || data.status === "ok";
   } catch (e) {
     return false;
   }
