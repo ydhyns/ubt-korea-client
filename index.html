@@ -25,19 +25,23 @@
   (function() {
     // Simpan parameter mode & api jika ada di URL
     const params = new URLSearchParams(window.location.search);
-    const modeParam = (params.get("mode") || "").toLowerCase();
+    const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
     const apiParam = params.get("api");
 
-    if (modeParam === "lpk" || modeParam === "yskr") {
-      localStorage.setItem("ubt_brand_mode", modeParam);
+    if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
+      localStorage.setItem("ubt_brand_mode", "lpk");
+    } else if (modeParam === "yskr") {
+      localStorage.setItem("ubt_brand_mode", "yskr");
     }
+
     if (apiParam) {
-      localStorage.setItem("ubt_custom_api", apiParam);
+      localStorage.setItem("ubt_custom_api", apiParam.trim());
     } else if (modeParam === "yskr") {
       localStorage.removeItem("ubt_custom_api");
     }
 
-    window.UBT_MODE = localStorage.getItem("ubt_brand_mode") || "yskr";
+    const savedMode = (localStorage.getItem("ubt_brand_mode") || "yskr").toLowerCase();
+    window.UBT_MODE = (savedMode === "lpk" || savedMode.startsWith("lpk")) ? "lpk" : "yskr";
     window.IS_LPK_MODE = window.UBT_MODE === "lpk";
 
     if (window.IS_LPK_MODE) {
@@ -48,7 +52,7 @@
       document.body.classList.remove("mode-lpk");
     }
 
-    // 1. Deteksi APK Android Anda yang sudah terinstal (tanpa perlu rebuild)
+    // 1. Deteksi APK Android yang sudah terinstal (tanpa perlu rebuild)
     const isApkAndroid = typeof window.AndroidApp !== "undefined";
 
     // 2. Deteksi PWA (iPhone/Android) yang sudah dipasang di Layar Utama (Home Screen)
@@ -110,6 +114,7 @@
           <p class="security-note">
             Layar dilindungi anti-tangkapan layar. Dilarang berpindah aplikasi saat ujian berlangsung.
           </p>
+          <p class="dev-credit">Developed by YS</p>
         </div>
       </div>
     </div>
@@ -132,11 +137,19 @@
         <div>
           <div class="label-sm">ID Peserta</div>
           <strong id="dash-username">-</strong>
+          <div id="dash-kelas-role" class="sub-text" style="font-size:12px; margin-top:2px;"></div>
         </div>
         <div class="text-right">
           <div class="label-sm">Standar Ujian</div>
           <span class="badge badge-read">40 Soal • 50 Menit</span>
         </div>
+      </div>
+
+      <!-- Tombol Khusus Guru & Admin LPK untuk Rekap Nilai Kelas -->
+      <div id="panel-guru-actions" class="hidden" style="margin-bottom:14px;">
+        <button type="button" id="btn-buka-laporan" class="btn btn-accent btn-block">
+          📊 Rekap Nilai Kelas
+        </button>
       </div>
 
       <div id="banner-antrean" class="alert alert-warning hidden">
@@ -157,6 +170,7 @@
         <button type="button" id="btn-keluar-dash" class="btn btn-outline btn-block">
           Keluar Aplikasi
         </button>
+        <p class="dev-credit">Developed by YS</p>
       </div>
     </main>
   </section>
@@ -200,7 +214,6 @@
 
     <footer class="exam-bottombar">
       <button type="button" id="btn-prev" class="btn btn-primary">◀ Prev</button>
-      <button type="button" id="btn-ragu" class="btn btn-ragu">⚑ Ragu</button>
       <button type="button" id="btn-next" class="btn btn-primary">Next ▶</button>
       <button type="button" id="btn-selesai" class="btn btn-success hidden">✔ Selesai</button>
     </footer>
@@ -315,6 +328,62 @@
   </section>
 
   <!-- =========================================================
+       LAYAR 6: REKAP NILAI KELAS (#view-laporan — KHUSUS GURU & ADMIN)
+       ========================================================= -->
+  <section id="view-laporan" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <strong>REKAP NILAI KELAS</strong>
+        <span id="lap-info-role" class="sub-text">Pengajar / Admin</span>
+      </div>
+      <button type="button" id="btn-tutup-laporan" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+    </header>
+
+    <main class="container laporan-container">
+      <div class="card laporan-filter-card">
+        <div class="filter-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-lap-kelas">Filter Kelas</label>
+            <select id="filter-lap-kelas" class="form-select">
+              <option value="ALL">Semua Kelas</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-lap-paket">Filter Paket Soal</label>
+            <select id="filter-lap-paket" class="form-select">
+              <option value="ALL">Semua Paket</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-refresh-laporan" class="btn btn-primary btn-block" style="margin-top:10px;">
+          ↻ Muat Data Nilai
+        </button>
+      </div>
+
+      <div class="laporan-stats-grid">
+        <div class="stat-box">
+          <span class="label-sm">Total Ujian</span>
+          <strong id="lap-stat-total">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label-sm">Rata-Rata</span>
+          <strong id="lap-stat-rata">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label-sm">Lulus (≥80)</span>
+          <strong id="lap-stat-lulus">0</strong>
+        </div>
+      </div>
+
+      <div id="lap-error" class="alert alert-danger hidden"></div>
+
+      <div id="lap-list-container">
+        <div class="loading-box">Memuat data rekap nilai...</div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
        MODAL: PETA NAVIGASI NOMOR 1 - 40 (#modal-grid)
        ========================================================= -->
   <div id="modal-grid" class="modal hidden">
@@ -325,7 +394,6 @@
       </div>
       <div class="grid-legend">
         <span><i class="dot dot-answered"></i> Terjawab</span>
-        <span><i class="dot dot-ragu"></i> Ragu</span>
         <span><i class="dot dot-empty"></i> Kosong</span>
       </div>
       <div id="grid-nomor-container" class="nomor-grid"></div>
