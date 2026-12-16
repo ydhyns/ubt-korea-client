@@ -48,7 +48,6 @@ function simpanCheckpointUjian() {
       tipe_soal: examState.tipe_soal,
       sisa_detik: examState.sisa_detik,
       jawaban_siswa: examState.jawaban_siswa,
-      ragu_list: examState.ragu_list,
       audio_terpakai: examState.audio_terpakai,
       indexAktif: examState.indexAktif,
       pelanggaran_layar: examState.pelanggaran_layar,
@@ -198,9 +197,6 @@ function pasangEventListener() {
   if (btnNext) btnNext.addEventListener("click", () => {
     if (examState) pindahSoal(examState.indexAktif + 1);
   });
-
-  const btnRagu = document.getElementById("btn-ragu");
-  if (btnRagu) btnRagu.addEventListener("click", toggleRagu);
 
   const btnSelesai = document.getElementById("btn-selesai");
   if (btnSelesai) btnSelesai.addEventListener("click", konfirmasiSelesaiUjian);
@@ -636,9 +632,6 @@ async function mulaiUjianDariLokal(kodeSet) {
     sisa_detik: validCheckpoint ? checkpoint.sisa_detik : (Number(meta.durasi_menit) || 50) * 60,
     soal_list: daftarSoalSesi,
     jawaban_siswa: validCheckpoint ? checkpoint.jawaban_siswa : new Array(daftarSoalSesi.length).fill(null),
-    ragu_list: validCheckpoint && Array.isArray(checkpoint.ragu_list)
-      ? checkpoint.ragu_list
-      : new Array(daftarSoalSesi.length).fill(false),
     audio_terpakai: validCheckpoint && checkpoint.audio_terpakai ? checkpoint.audio_terpakai : {},
     indexAktif: validCheckpoint && typeof checkpoint.indexAktif === "number"
       ? Math.min(Math.max(0, checkpoint.indexAktif), daftarSoalSesi.length - 1)
@@ -726,7 +719,6 @@ function pindahSoal(indexBaru) {
   renderOpsiUjian(s, indexBaru);
 
   // Tombol Bottom Bar
-  document.getElementById("btn-ragu").innerText = examState.ragu_list[indexBaru] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
   document.getElementById("btn-prev").disabled = indexBaru === 0;
   const isTerakhir = indexBaru === total - 1;
   document.getElementById("btn-next").classList.toggle("hidden", isTerakhir);
@@ -814,15 +806,6 @@ function pilihJawaban(idxSoal, idxOpsi) {
   renderOpsiUjian(examState.soal_list[idxSoal], idxSoal);
 }
 
-function toggleRagu() {
-  if (!examState) return;
-  const idx = examState.indexAktif;
-  examState.ragu_list[idx] = !examState.ragu_list[idx];
-  simpanCheckpointUjian();
-  const btn = document.getElementById("btn-ragu");
-  if (btn) btn.innerText = examState.ragu_list[idx] ? "⚑ Ditandai Ragu" : "⚑ Ragu";
-}
-
 function putarAudioFile(url, onEndedCallback) {
   hentikanAudio();
   currentAudioPlayState = { onEnded: onEndedCallback };
@@ -852,7 +835,6 @@ function bukaModalGrid() {
     btn.type = "button";
     btn.className = "grid-btn";
     if (examState.jawaban_siswa[idx] !== null) btn.classList.add("answered");
-    if (examState.ragu_list[idx]) btn.classList.add("ragu");
     if (idx === examState.indexAktif) btn.classList.add("current");
 
     btn.innerText = s.no_tampil;
