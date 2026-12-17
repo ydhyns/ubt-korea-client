@@ -47,6 +47,10 @@ u {
   display: none !important;
 }
 
+.print-only {
+  display: none;
+}
+
 /* =========================================================
    KOMPONEN UMUM (KARTU, TOMBOL, BADGE, ALERT)
    ========================================================= */
@@ -423,9 +427,22 @@ u {
 .paket-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .paket-actions .btn {
+  flex: 1;
+}
+
+.paket-print-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.paket-print-row .btn {
   flex: 1;
 }
 
@@ -551,7 +568,6 @@ u {
   border-radius: 6px;
 }
 
-/* Mode 1: Opsi Teks */
 .opsi-list {
   display: flex;
   flex-direction: column;
@@ -598,7 +614,6 @@ u {
   border-color: var(--accent);
 }
 
-/* Mode 2: Opsi Gambar (Grid 2x2) */
 .opsi-grid-gambar {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -636,7 +651,6 @@ u {
   border-color: var(--accent);
 }
 
-/* Mode 3: Opsi Audio Terpisah (audio_opsi) */
 .opsi-audio-row {
   display: flex;
   align-items: center;
@@ -672,7 +686,6 @@ u {
   border-color: var(--accent);
 }
 
-/* Status Benar / Salah Saat Review */
 .opsi-correct {
   background: var(--success-bg) !important;
   border-color: var(--success) !important;
@@ -699,7 +712,6 @@ u {
   border-color: var(--danger) !important;
 }
 
-/* Bottom Bar Ujian */
 .exam-bottombar {
   position: fixed;
   bottom: 0;
@@ -837,13 +849,41 @@ u {
    LAYAR 6: REKAP NILAI KELAS (#view-laporan)
    ========================================================= */
 .laporan-container {
-  max-width: 780px;
+  max-width: 860px;
 }
 
 .filter-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.laporan-print-bar {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.print-btn-group {
+  display: flex;
+  gap: 8px;
+}
+
+.print-btn-group .btn {
+  flex: 1;
 }
 
 .laporan-stats-grid {
@@ -884,13 +924,13 @@ u {
   background: var(--primary);
   color: #FFFFFF;
   text-align: left;
-  padding: 10px 10px;
+  padding: 9px 8px;
   font-size: 12px;
   white-space: nowrap;
 }
 
 .laporan-table td {
-  padding: 10px 10px;
+  padding: 9px 8px;
   border-bottom: 1px solid var(--border-color);
   vertical-align: middle;
 }
@@ -909,6 +949,40 @@ u {
   background: var(--danger-bg);
   color: var(--danger);
   border: 1px solid #FCA5A5;
+}
+
+/* Grid Detail Jawaban Siswa di Modal */
+.detail-jwb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.dj-cell {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-subtle);
+}
+
+.dj-ok {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: #14532D;
+}
+
+.dj-bad {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: #7F1D1D;
+}
+
+.dj-empty {
+  background: #F1F5F9;
+  color: var(--text-muted);
 }
 
 /* =========================================================
@@ -1091,10 +1165,9 @@ u {
 }
 
 /* =========================================================
-   TATA LETAK FULL LANDSCAPE (LOGIN, DASHBOARD, UJIAN, HASIL)
+   TATA LETAK FULL LANDSCAPE
    ========================================================= */
 @media (orientation: landscape) {
-  /* 1. LAYAR LOGIN (2 Kolom: Logo Kiri, Form Kanan) */
   .login-wrapper {
     padding: 12px 20px;
   }
@@ -1144,7 +1217,6 @@ u {
     padding: 10px 12px;
   }
 
-  /* 2. LAYAR DASHBOARD (Grid Paket 2 Kolom) */
   #view-dashboard .container {
     max-width: 860px;
     padding: 12px 16px;
@@ -1160,7 +1232,6 @@ u {
     margin-bottom: 0;
   }
 
-  /* 3. LAYAR RUANG UJIAN (Split-Screen Kiri Soal, Kanan Opsi) */
   #view-ujian {
     height: 100vh;
     display: flex;
@@ -1212,7 +1283,6 @@ u {
     padding: 8px 16px;
   }
 
-  /* 4. LAYAR HASIL AKHIR (2 Kolom: Skor Utama Kiri, Rincian & Tombol Kanan) */
   #view-hasil .container {
     max-width: 820px;
     padding: 12px 16px;
@@ -1279,7 +1349,6 @@ u {
     font-size: 13px;
   }
 
-  /* 5. LAYAR REVIEW & PEMBAHASAN (Split-Screen Kiri Soal, Kanan Opsi & Penjelasan) */
   #view-review {
     height: 100vh;
     display: flex;
@@ -1321,7 +1390,6 @@ u {
     margin-bottom: 10px;
   }
 
-  /* 6. PETA NOMOR 1-40 (10 Kolom x 4 Baris) & MODAL ZOOM */
   .modal-content {
     max-width: 640px;
   }
@@ -1336,8 +1404,136 @@ u {
     font-size: 12px;
   }
 
+  .detail-jwb-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
   .zoom-box {
     max-width: 90vw;
     height: 90vh;
+  }
+}
+
+/* =========================================================
+   ATURAN CETAK PDF (@media print)
+   ========================================================= */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .view,
+  .modal,
+  #global-audio,
+  #layar-blokir {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #000000;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #1E3A8A;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .print-header h1 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: #1E3A8A;
+  }
+
+  .print-meta {
+    font-size: 11px;
+    color: #334155;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-top: 8px;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #94A3B8;
+    padding: 5px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-table th {
+    background: #1E3A8A !important;
+    color: #FFFFFF !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-detail-row td {
+    background: #F8FAFC !important;
+    font-size: 9.5px;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-soal-item {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #CBD5E1;
+  }
+
+  .print-soal-head {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .print-soal-teks {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    padding: 6px 8px;
+    margin: 4px 0;
+    font-size: 11.5px;
+    white-space: pre-line;
+  }
+
+  .print-soal-img {
+    max-width: 280px;
+    max-height: 180px;
+    display: block;
+    margin: 6px 0;
+    border: 1px solid #CBD5E1;
+  }
+
+  .print-opsi-list {
+    margin: 4px 0 0 12px;
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .print-opsi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .print-opsi-grid img {
+    max-width: 140px;
+    max-height: 100px;
+    display: block;
+    margin-top: 2px;
   }
 }
