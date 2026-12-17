@@ -23,7 +23,6 @@
 
 <script>
   (function() {
-    // Simpan parameter mode & api jika ada di URL
     const params = new URLSearchParams(window.location.search);
     const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
     const apiParam = params.get("api");
@@ -52,16 +51,10 @@
       document.body.classList.remove("mode-lpk");
     }
 
-    // 1. Deteksi APK Android yang sudah terinstal (tanpa perlu rebuild)
     const isApkAndroid = typeof window.AndroidApp !== "undefined";
-
-    // 2. Deteksi PWA (iPhone/Android) yang sudah dipasang di Layar Utama (Home Screen)
     const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-
-    // 3. Parameter khusus uji coba pengembang di browser biasa (?preview=1)
     const isPreviewMode = params.get("preview") === "1";
 
-    // Jika dibuka dari browser biasa tanpa mode preview/standalone/APK, kunci tampilan aplikasi
     if (!isApkAndroid && !isStandalone && !isPreviewMode) {
       document.addEventListener("DOMContentLoaded", function() {
         if (window.IS_LPK_MODE) {
@@ -358,6 +351,21 @@
         <button type="button" id="btn-refresh-laporan" class="btn btn-primary btn-block" style="margin-top:10px;">
           ↻ Muat Data Nilai
         </button>
+
+        <div class="laporan-print-bar">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-sertakan-detail" checked>
+            <span>Sertakan daftar tipe & detail jawaban siswa saat cetak</span>
+          </label>
+          <div class="print-btn-group">
+            <button type="button" id="btn-cetak-lap-pdf" class="btn btn-sm btn-danger">
+              🖨 Cetak PDF
+            </button>
+            <button type="button" id="btn-cetak-lap-doc" class="btn btn-sm btn-accent">
+              📄 Unduh DOCX
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="laporan-stats-grid">
@@ -401,6 +409,23 @@
   </div>
 
   <!-- =========================================================
+       MODAL: DETAIL JAWABAN SISWA (#modal-detail-jawaban)
+       ========================================================= -->
+  <div id="modal-detail-jawaban" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="detail-jwb-title">Detail Jawaban Siswa</h3>
+        <button type="button" id="btn-tutup-detail-jwb" class="btn-close">✕</button>
+      </div>
+      <div id="detail-jwb-meta" class="sub-text" style="margin-bottom:10px;"></div>
+      <div id="detail-jwb-grid" class="detail-jwb-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-ok-detail-jwb" class="btn btn-primary btn-block">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        MODAL: PERINGATAN ANTI-CHEAT / KONFIRMASI (#modal-alert)
        ========================================================= -->
   <div id="modal-alert" class="modal hidden">
@@ -427,6 +452,9 @@
       </div>
     </div>
   </div>
+
+  <!-- AREA KHUSUS CETAK PDF (TERSEMBUNYI DI LAYAR, TAMPIL SAAT PRINT) -->
+  <div id="print-area" class="print-only"></div>
 
   <audio id="global-audio" preload="none"></audio>
 
@@ -468,7 +496,6 @@
         if (blokirNameEl) blokirNameEl.textContent = "LPK UBT EPS-TOPIK";
         document.title = "LPK UBT EPS-TOPIK";
 
-        // Sembunyikan opsi pembahasan pada mode LPK
         const btnPembahasan = document.getElementById("btn-buka-pembahasan");
         const boxPembahasan = document.getElementById("rev-pembahasan-box");
         if (btnPembahasan) {
