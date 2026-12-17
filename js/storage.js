@@ -85,7 +85,9 @@ const UBTStorage = (() => {
             let arrayBuffer;
             if (viaAppsScript) {
               const resJson = JSON.parse(xhr.responseText);
-              if (resJson.status !== "success" || !resJson.base64) {
+              if ((resJson.status !== "success" && resJson.status !== "ok") || !resJson.base64) {
+ {
+) {
                 reject(new Error(resJson.message || "Gagal mengambil data paket dari server."));
                 return;
               }
@@ -110,8 +112,12 @@ const UBTStorage = (() => {
       };
 
       xhr.onerror = () => {
-        reject(new Error("Koneksi terputus saat mengunduh paket soal."));
-      };
+  reject(new Error(
+    viaAppsScript
+      ? "Gagal menarik Base64 dari server Apps Script (jaringan/CORS terputus)."
+      : "Tautan unduhan bukan jembatan Apps Script (terblokir CORS Google Drive)."
+  ));
+};
 
       xhr.send();
     });
