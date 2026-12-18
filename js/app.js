@@ -33,7 +33,16 @@ const SUBMIT_TIMEOUT_MS = 25000;
 const MAX_URL_GET_FALLBACK = 1900;
 
 function getApiUrl() {
-  return window.IS_LPK_MODE ? API_URL_LPK : API_URL_YSKR;
+  if (window.IS_LPK_MODE) {
+    try {
+      const customApi = (localStorage.getItem("ubt_custom_api") || "").trim();
+      if (/^https:\/\/script\.google\.com\//i.test(customApi)) {
+        return customApi;
+      }
+    } catch (e) {}
+    return API_URL_LPK;
+  }
+  return API_URL_YSKR;
 }
 
 /* =========================================================
@@ -72,10 +81,22 @@ document.addEventListener("DOMContentLoaded", () => {
   cekSesiTersimpan();
 });
 
+function getUserRole() {
+  if (!currentUser || !currentUser.role) return "";
+  return currentUser.role.toString().trim().toUpperCase();
+}
+
+function isGuruOnly() {
+  return getUserRole() === "GURU";
+}
+
+function isAdminOnly() {
+  const r = getUserRole();
+  return r === "ADMIN_LPK" || r === "ADMIN";
+}
+
 function isGuruOrAdmin() {
-  if (!currentUser || !currentUser.role) return false;
-  const r = currentUser.role.toString().trim().toUpperCase();
-  return r === "GURU" || r === "ADMIN_LPK" || r === "ADMIN";
+  return isGuruOnly() || isAdminOnly();
 }
 
 function getModeKey() {
@@ -564,6 +585,8 @@ function pasangEventListener() {
       examState = null;
       reviewState = null;
       laporanDataCache = [];
+      const btnToggleKunciLogout = document.getElementById("btn-rev-toggle-kunci");
+      if (btnToggleKunciLogout) btnToggleKunciLogout.classList.add("hidden");
       isSubmittingUjian = false;
       const fk = document.getElementById("filter-lap-kelas");
       const fp = document.getElementById("filter-lap-paket");
@@ -713,11 +736,26 @@ function pasangEventListener() {
     if (reviewState) renderSoalReview(reviewState.indexAktif + 1);
   });
 
+  const btnToggleKunci = document.getElementById("btn-rev-toggle-kunci");
+  if (btnToggleKunci) {
+    btnToggleKunci.addEventListener("click", () => {
+      if (!reviewState || !reviewState.is_review_paket_tipe1 || !isGuruOnly()) return;
+      reviewState.tampil_kunci = !reviewState.tampil_kunci;
+      renderSoalReview(reviewState.indexAktif);
+    });
+  }
+
   const btnTutupReview = document.getElementById("btn-tutup-review");
   if (btnTutupReview) {
     btnTutupReview.addEventListener("click", () => {
       hentikanAudio();
-      tampilkanView("view-hasil");
+      const kembali = (reviewState && reviewState.return_view) || "view-hasil";
+      if (kembali === "view-dashboard") {
+        UBTStorage.bersihkanSemuaBlobUrl();
+        reviewState = null;
+        if (btnToggleKunci) btnToggleKunci.classList.add("hidden");
+      }
+      tampilkanView(kembali);
     });
   }
 
@@ -903,14 +941,16 @@ async function bukaDashboard() {
   }
   await muatDaftarPaket();
 
-  // Auto-resume otomatis jika ada ujian yang terputus
-  const daftarDiizinkan = currentUser.paket || [];
-  const tersimpanKeys = await UBTStorage.daftarPaketTersimpan();
-  for (const pkt of daftarDiizinkan) {
-    const kode = pkt.kode_set;
-    if (tersimpanKeys.includes(kode) && muatCheckpointUjian(kode)) {
-      await mulaiUjianDariLokal(kode);
-      return;
+  // Auto-resume otomatis jika ada ujian yang terputus (khusus siswa)
+  if (!isGuruOrAdmin()) {
+    const daftarDiizinkan = currentUser.paket || [];
+    const tersimpanKeys = await UBTStorage.daftarPaketTersimpan();
+    for (const pkt of daftarDiizinkan) {
+      const kode = pkt.kode_set;
+      if (tersimpanKeys.includes(kode) && muatCheckpointUjian(kode)) {
+        await mulaiUjianDariLokal(kode);
+        return;
+      }
     }
   }
 }
@@ -1052,10 +1092,13 @@ function renderTombolPaket(kode, tersediaServer, sudahUnduh) {
   }
 
   if (sudahUnduh) {
+    const bolehReviewPaket = isGuruOrAdmin();
     const btnMulai = document.createElement("button");
-    btnMulai.className = "btn btn-success";
-    btnMulai.innerText = "▶ Mulai Ujian";
-    btnMulai.onclick = () => mulaiUjianDariLokal(kode);
+    btnMulai.className = bolehReviewPaket ? "btn btn-accent" : "btn btn-success";
+    btnMulai.innerText = bolehReviewPaket ? "📋 Review Ujian (Tipe 1)" : "▶ Mulai Ujian";
+    btnMulai.onclick = () => bolehReviewPaket
+      ? mulaiReviewTipe1(kode)
+      : mulaiUjianDariLokal(kode);
 
     const btnHapus = document.createElement("button");
     btnHapus.className = "btn btn-light-border";
@@ -1487,6 +1530,7 @@ function validasiPermutasiOpsi(perm, panjangOpsi) {
 }
 
 async function mulaiUjianDariLokal(kodeSet) {
+  if (isGuruOrAdmin()) return mulaiReviewTipe1(kodeSet);
   const paket = await UBTStorage.ambilPaket(kodeSet);
   if (!paket) {
     tampilkanModalAlert("Error", "Data paket tidak ditemukan di memori lokal.");
@@ -2152,6 +2196,10 @@ async function selesaikanUjian(otomatis, alasanSelesaiParam) {
     jawaban_siswa: sesi.jawaban_siswa,
     data_pembahasan: null,
     mode_pembahasan: false,
+    is_review_paket_tipe1: false,
+    return_view: "view-hasil",
+    boleh_tampil_kunci: false,
+    tampil_kunci: false,
     indexAktif: 0
   };
 
@@ -2363,7 +2411,103 @@ function mulaiModeReview(denganPembahasan) {
   if (!reviewState) return;
   if (denganPembahasan && window.IS_LPK_MODE) return;
   reviewState.mode_pembahasan = denganPembahasan;
+  reviewState.is_review_paket_tipe1 = false;
+  reviewState.return_view = "view-hasil";
+  reviewState.boleh_tampil_kunci = false;
+  reviewState.tampil_kunci = false;
   document.getElementById("rev-judul-mode").innerText = denganPembahasan ? "PEMBAHASAN SOAL" : "REVIEW JAWABAN";
+  tampilkanView("view-review");
+  renderSoalReview(0);
+}
+
+async function mulaiReviewTipe1(kodeSet) {
+  if (!isGuruOrAdmin()) return;
+  const paket = await UBTStorage.ambilPaket(kodeSet);
+  if (!paket || !paket.soal_json) {
+    tampilkanModalAlert("Error", `Paket ${kodeSet} tidak ditemukan di memori lokal.`);
+    return;
+  }
+
+  terapkanAturanModeLpk();
+  hentikanAudio();
+  UBTStorage.bersihkanSemuaBlobUrl();
+  examState = null;
+
+  const soalJson = paket.soal_json;
+  const mediaBlobs = paket.media_blobs || {};
+  const mediaUrls = {};
+  for (const pathKey of Object.keys(mediaBlobs)) {
+    mediaUrls[pathKey] = UBTStorage.buatBlobUrl(mediaBlobs[pathKey]);
+  }
+
+  const daftarSoalRaw = Array.isArray(soalJson.daftar_soal) ? soalJson.daftar_soal : [];
+  const mapSoalAsli = {};
+  daftarSoalRaw.forEach((s) => {
+    if (s && s.id_asli !== undefined && mapSoalAsli[s.id_asli] === undefined) {
+      mapSoalAsli[s.id_asli] = s;
+    }
+  });
+
+  const sumberUrutan = (soalJson.peta_tipe && Array.isArray(soalJson.peta_tipe["1"]))
+    ? soalJson.peta_tipe["1"]
+    : daftarSoalRaw.map((s) => s.id_asli);
+  const urutanId = [];
+  const seen = new Set();
+  for (const idRaw of sumberUrutan) {
+    if (mapSoalAsli[idRaw] && !seen.has(idRaw)) {
+      urutanId.push(idRaw);
+      seen.add(idRaw);
+    }
+  }
+  for (const s of daftarSoalRaw) {
+    if (s && s.id_asli !== undefined && mapSoalAsli[s.id_asli] && !seen.has(s.id_asli)) {
+      urutanId.push(s.id_asli);
+      seen.add(s.id_asli);
+    }
+  }
+
+  if (!urutanId.length) {
+    tampilkanModalAlert("Error", "Isi paket soal tidak valid atau kosong.");
+    return;
+  }
+
+  const daftarSoalReview = urutanId.map((idAsli, idxTampil) => {
+    const asli = mapSoalAsli[idAsli];
+    const opsiAsli = Array.isArray(asli.opsi) ? asli.opsi : [];
+    const modeOpsi = asli.mode_opsi || "teks";
+    const kunciAsli = parseIndeksKunci(asli.kunci, opsiAsli.length);
+
+    return {
+      no_tampil: idxTampil + 1,
+      id_asli: asli.id_asli,
+      bagian: asli.bagian || "Reading",
+      instruksi: asli.instruksi || "",
+      teks_soal: asli.teks_soal || "",
+      gambar_url: asli.gambar_soal ? (mediaUrls[asli.gambar_soal] || "") : "",
+      audio_url: asli.audio_soal ? (mediaUrls[asli.audio_soal] || "") : "",
+      mode_opsi: modeOpsi,
+      opsi_tampil: opsiAsli,
+      opsi_audio_urls: modeOpsi === "audio_opsi" ? opsiAsli.map((p) => mediaUrls[p] || "") : [],
+      opsi_gambar_urls: modeOpsi === "gambar" ? opsiAsli.map((p) => mediaUrls[p] || "") : [],
+      kunci_benar: kunciAsli
+    };
+  });
+
+  const bolehKunci = isGuruOnly(); // GURU = true, ADMIN_LPK / ADMIN = false
+  reviewState = {
+    kode_set: kodeSet,
+    soal_list: daftarSoalReview,
+    jawaban_siswa: new Array(daftarSoalReview.length).fill(null),
+    data_pembahasan: null,
+    mode_pembahasan: false,
+    is_review_paket_tipe1: true,
+    return_view: "view-dashboard",
+    boleh_tampil_kunci: bolehKunci,
+    tampil_kunci: bolehKunci,
+    indexAktif: 0
+  };
+
+  document.getElementById("rev-judul-mode").innerText = `REVIEW ${kodeSet} • T1`;
   tampilkanView("view-review");
   renderSoalReview(0);
 }
@@ -2379,8 +2523,33 @@ function renderSoalReview(idx) {
 
   document.getElementById("rev-nomor").innerText = `${s.no_tampil} / ${reviewState.soal_list.length}`;
 
+  const isReviewPaket = Boolean(reviewState.is_review_paket_tipe1);
+  const bolehKunciGuru = isReviewPaket && Boolean(reviewState.boleh_tampil_kunci) && isGuruOnly();
+  const tampilKunci = isReviewPaket
+    ? (bolehKunciGuru && Boolean(reviewState.tampil_kunci))
+    : (reviewState.mode_pembahasan && !window.IS_LPK_MODE);
+
+  const btnToggleKunci = document.getElementById("btn-rev-toggle-kunci");
+  if (btnToggleKunci) {
+    btnToggleKunci.classList.toggle("hidden", !bolehKunciGuru);
+    btnToggleKunci.innerText = tampilKunci ? "Sembunyikan Kunci" : "Tampilkan Kunci";
+  }
+
   const banner = document.getElementById("rev-status-banner");
-  if (jwbSiswa === null) {
+  if (isReviewPaket) {
+    if (bolehKunciGuru && tampilKunci) {
+      banner.className = "alert alert-success";
+      banner.innerText = s.kunci_benar >= 0
+        ? `Mode Review Guru (${s.bagian}) • Kunci Benar: Pilihan ${s.kunci_benar + 1}`
+        : `Mode Review Guru (${s.bagian}) • Kunci belum tersedia`;
+    } else if (bolehKunciGuru) {
+      banner.className = "alert alert-warning";
+      banner.innerText = `Mode Review Guru (${s.bagian}) • Kunci disembunyikan`;
+    } else {
+      banner.className = "alert alert-warning";
+      banner.innerText = `Mode Review Admin (${s.bagian}) • Kunci jawaban disembunyikan`;
+    }
+  } else if (jwbSiswa === null) {
     banner.className = "alert alert-warning";
     banner.innerText = "Tidak Dijawab (Kosong)";
   } else if (isBenar) {
@@ -2418,14 +2587,13 @@ function renderSoalReview(idx) {
 
   const opsiContainer = document.getElementById("rev-opsi-container");
   opsiContainer.innerHTML = "";
-  const tampilKunci = reviewState.mode_pembahasan && !window.IS_LPK_MODE;
 
   if (s.mode_opsi === "gambar") {
     opsiContainer.className = "opsi-grid-gambar";
     s.opsi_gambar_urls.forEach((imgUrl, i) => {
       const card = document.createElement("div");
       card.className = "opsi-card-img";
-      if (i === jwbSiswa) card.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
+      if (!isReviewPaket && i === jwbSiswa) card.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) card.classList.add("opsi-correct");
 
       card.innerHTML = `
@@ -2449,7 +2617,7 @@ function renderSoalReview(idx) {
     s.opsi_audio_urls.forEach((audUrl, i) => {
       const row = document.createElement("div");
       row.className = "opsi-audio-row";
-      if (i === jwbSiswa) row.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
+      if (!isReviewPaket && i === jwbSiswa) row.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) row.classList.add("opsi-correct");
 
       row.innerHTML = `
@@ -2470,7 +2638,7 @@ function renderSoalReview(idx) {
     s.opsi_tampil.forEach((teksOpsi, i) => {
       const div = document.createElement("div");
       div.className = "opsi-item";
-      if (i === jwbSiswa) div.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
+      if (!isReviewPaket && i === jwbSiswa) div.classList.add(isBenar ? "opsi-correct" : "opsi-wrong");
       if (tampilKunci && i === s.kunci_benar) div.classList.add("opsi-correct");
 
       div.innerHTML = `<span class="opsi-num">${i + 1}</span><span>${teksOpsi}</span>`;
@@ -2479,7 +2647,7 @@ function renderSoalReview(idx) {
   }
 
   const boxPembahasan = document.getElementById("rev-pembahasan-box");
-  if (reviewState.mode_pembahasan && !window.IS_LPK_MODE && reviewState.data_pembahasan) {
+  if (!isReviewPaket && reviewState.mode_pembahasan && !window.IS_LPK_MODE && reviewState.data_pembahasan) {
     boxPembahasan.classList.remove("hidden");
     const info = reviewState.data_pembahasan[String(s.id_asli)];
 
