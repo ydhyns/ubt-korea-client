@@ -11,65 +11,69 @@
   <link rel="apple-touch-icon" href="img/logo_yskr.png">
 </head>
 <body>
-<div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
-  <h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
-  <p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
-    Halaman ini hanya dapat diakses melalui aplikasi resmi <b id="blokir-app-name">YSKR UBT EPS-TOPIK</b>.
-  </p>
-  <p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
-    <b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
-  </p>
-</div>
+  <div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
+    <h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
+    <p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
+      Halaman ini hanya dapat diakses melalui aplikasi resmi <b id="blokir-app-name">YSKR UBT EPS-TOPIK</b>.
+    </p>
+    <p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
+      <b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
+    </p>
+  </div>
 
-<script>
-  (function() {
-    const params = new URLSearchParams(window.location.search);
-    const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
-    const apiParam = params.get("api");
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
+      const apiParam = params.get("api");
 
-    if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
-      localStorage.setItem("ubt_brand_mode", "lpk");
-    } else if (modeParam === "yskr") {
-      localStorage.setItem("ubt_brand_mode", "yskr");
-    }
+      if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
+        localStorage.setItem("ubt_brand_mode", "lpk");
+      } else if (modeParam === "yskr") {
+        localStorage.setItem("ubt_brand_mode", "yskr");
+      }
 
-    if (apiParam) {
-      localStorage.setItem("ubt_custom_api", apiParam.trim());
-    } else if (modeParam === "yskr") {
-      localStorage.removeItem("ubt_custom_api");
-    }
-
-    const savedMode = (localStorage.getItem("ubt_brand_mode") || "yskr").toLowerCase();
-    window.UBT_MODE = (savedMode === "lpk" || savedMode.startsWith("lpk")) ? "lpk" : "yskr";
-    window.IS_LPK_MODE = window.UBT_MODE === "lpk";
-
-    if (window.IS_LPK_MODE) {
-      document.body.classList.add("mode-lpk");
-      const manifestEl = document.getElementById("app-manifest");
-      if (manifestEl) manifestEl.setAttribute("href", "manifest_lpk.json");
-    } else {
-      document.body.classList.remove("mode-lpk");
-    }
-
-    const isApkAndroid = typeof window.AndroidApp !== "undefined";
-    const isStandalone = window.navigator.standalone === true ||
-      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    const isPreviewMode = params.get("preview") === "1";
-
-    if (!isApkAndroid && !isStandalone && !isPreviewMode) {
-      window.UBT_ACCESS_BLOCKED = true;
-      document.addEventListener("DOMContentLoaded", function() {
-        if (window.IS_LPK_MODE) {
-          const blokirEl = document.getElementById("blokir-app-name");
-          if (blokirEl) blokirEl.textContent = "LPK UBT EPS-TOPIK";
+      // Simpan URL API kustom hanya bila berasal dari domain resmi Google Apps Script
+      if (apiParam) {
+        const apiTrim = apiParam.trim();
+        if (/^https:\/\/script\.google\.com\//i.test(apiTrim)) {
+          localStorage.setItem("ubt_custom_api", apiTrim);
         }
-        const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
-        document.body.innerHTML = pesanBlokir;
-        document.getElementById("layar-blokir").style.display = "block";
-      });
-    }
-  })();
-</script>
+      } else if (modeParam === "yskr") {
+        localStorage.removeItem("ubt_custom_api");
+      }
+
+      const savedMode = (localStorage.getItem("ubt_brand_mode") || "yskr").toLowerCase();
+      window.UBT_MODE = (savedMode === "lpk" || savedMode.startsWith("lpk")) ? "lpk" : "yskr";
+      window.IS_LPK_MODE = window.UBT_MODE === "lpk";
+
+      if (window.IS_LPK_MODE) {
+        document.body.classList.add("mode-lpk");
+        const manifestEl = document.getElementById("app-manifest");
+        if (manifestEl) manifestEl.setAttribute("href", "manifest_lpk.json");
+      } else {
+        document.body.classList.remove("mode-lpk");
+      }
+
+      const isApkAndroid = typeof window.AndroidApp !== "undefined";
+      const isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const isPreviewMode = params.get("preview") === "1";
+
+      if (!isApkAndroid && !isStandalone && !isPreviewMode) {
+        window.UBT_ACCESS_BLOCKED = true;
+        document.addEventListener("DOMContentLoaded", function() {
+          if (window.IS_LPK_MODE) {
+            const blokirEl = document.getElementById("blokir-app-name");
+            if (blokirEl) blokirEl.textContent = "LPK UBT EPS-TOPIK";
+          }
+          const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
+          document.body.innerHTML = pesanBlokir;
+          document.getElementById("layar-blokir").style.display = "block";
+        });
+      }
+    })();
+  </script>
 
   <!-- =========================================================
        LAYAR 1: GERBANG LOGIN (#view-login)
@@ -278,7 +282,10 @@
         <span id="rev-judul-mode" class="exam-no">REVIEW JAWABAN</span>
         <span id="rev-nomor" class="badge badge-neutral">1 / 40</span>
       </div>
-      <button type="button" id="btn-tutup-review" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      <div class="topbar-actions">
+        <button type="button" id="btn-rev-toggle-kunci" class="btn btn-sm btn-light-outline hidden">Sembunyikan Kunci</button>
+        <button type="button" id="btn-tutup-review" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      </div>
     </header>
 
     <main class="exam-body">
@@ -302,7 +309,7 @@
       </div>
 
       <div id="rev-pembahasan-box" class="card pembahasan-card hidden">
-        <h3>📖 Pembahasan & Terjemahan</h3>
+        <h3>📖 Pembahasan &amp; Terjemahan</h3>
         <div id="rev-transkrip-wrap" class="pembahasan-section hidden">
           <strong>Transkrip Audio:</strong>
           <pre id="rev-transkrip" class="pre-text"></pre>
@@ -368,7 +375,7 @@
         <div class="laporan-print-bar">
           <label class="checkbox-label">
             <input type="checkbox" id="chk-sertakan-detail" checked>
-            <span>Sertakan daftar tipe & detail jawaban siswa saat cetak</span>
+            <span>Sertakan daftar tipe &amp; detail jawaban siswa saat cetak</span>
           </label>
           <div class="print-btn-group">
             <button type="button" id="btn-cetak-lap-pdf" class="btn btn-sm btn-danger">
