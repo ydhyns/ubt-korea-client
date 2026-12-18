@@ -51,6 +51,11 @@ u {
   display: none;
 }
 
+body.mode-lpk #btn-buka-pembahasan,
+body.mode-lpk #rev-pembahasan-box {
+  display: none !important;
+}
+
 /* =========================================================
    KOMPONEN UMUM (KARTU, TOMBOL, BADGE, ALERT)
    ========================================================= */
@@ -192,6 +197,7 @@ u {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -888,9 +894,15 @@ u {
 
 .laporan-stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 14px;
+}
+
+@media (min-width: 520px) {
+  .laporan-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .stat-box {
@@ -997,6 +1009,14 @@ u {
   justify-content: center;
   padding: 16px;
   z-index: 100;
+}
+
+#modal-zoom {
+  z-index: 110;
+}
+
+#modal-alert {
+  z-index: 120;
 }
 
 .modal-content {
@@ -1206,7 +1226,7 @@ u {
 
   #form-login {
     grid-column: 2;
-    grid-row: 1 / 6;
+    grid-row: 1 / 5;
   }
 
   #form-login .form-group {
@@ -1248,12 +1268,13 @@ u {
 
   #view-ujian .exam-body {
     flex: 1;
+    min-height: 0;
     max-width: 100%;
     width: 100%;
     margin: 0;
     padding: 10px 14px;
     display: grid;
-    grid-template-columns: 52% 48%;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
     gap: 12px;
     overflow: hidden;
   }
@@ -1261,6 +1282,7 @@ u {
   #view-ujian .stimulus-card,
   #view-ujian .options-card {
     height: 100%;
+    min-height: 0;
     margin-bottom: 0;
     overflow-y: auto;
     padding: 14px;
@@ -1358,13 +1380,15 @@ u {
 
   #view-review .exam-body {
     flex: 1;
+    min-height: 0;
     max-width: 100%;
     width: 100%;
     margin: 0;
     padding: 10px 14px;
     display: grid;
-    grid-template-columns: 50% 50%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
+    align-content: start;
     gap: 10px 12px;
     overflow-y: auto;
   }
@@ -1418,6 +1442,10 @@ u {
    ATURAN CETAK PDF (@media print)
    ========================================================= */
 @media print {
+  @page {
+    margin: 12mm;
+  }
+
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
@@ -1435,7 +1463,7 @@ u {
     width: 100%;
     padding: 0;
     margin: 0;
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: 'Malgun Gothic', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Segoe UI', Arial, sans-serif;
     color: #000000;
   }
 
@@ -1443,6 +1471,8 @@ u {
     border-bottom: 2px solid #1E3A8A;
     padding-bottom: 8px;
     margin-bottom: 12px;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .print-header h1 {
@@ -1461,6 +1491,16 @@ u {
     border-collapse: collapse;
     font-size: 10.5px;
     margin-top: 8px;
+    page-break-inside: auto;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .print-table th,
@@ -1501,17 +1541,20 @@ u {
   }
 
   .print-soal-teks {
-    background: #F8FAFC;
+    background: #F8FAFC !important;
     border: 1px solid #CBD5E1;
     padding: 6px 8px;
     margin: 4px 0;
     font-size: 11.5px;
     white-space: pre-line;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-soal-img {
     max-width: 280px;
     max-height: 180px;
+    object-fit: contain;
     display: block;
     margin: 6px 0;
     border: 1px solid #CBD5E1;
@@ -1533,7 +1576,215 @@ u {
   .print-opsi-grid img {
     max-width: 140px;
     max-height: 100px;
+    object-fit: contain;
     display: block;
     margin-top: 2px;
+  }
+}
+
+/* =========================================================
+   NOTIFIKASI PELANGGARAN GURU, TOAST & BADGE SANKSI
+   ========================================================= */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-notif-bell {
+  position: relative;
+  padding: 6px 10px;
+}
+
+.notif-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--danger);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  margin-left: 2px;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.stat-box-warn strong {
+  color: #B45309;
+}
+
+.badge-pel-ok {
+  background: var(--success-bg);
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+
+.badge-pel-warn {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}
+
+.badge-pel-danger {
+  background: var(--danger-bg);
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+}
+
+.pel-detail-text {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.3;
+  max-width: 190px;
+}
+
+#modal-notif-pelanggaran {
+  z-index: 115;
+}
+
+.notif-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.notif-item {
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #F59E0B;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+}
+
+.notif-item-warn {
+  border-left-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+.notif-item-danger {
+  border-left-color: var(--danger);
+  background: #FEF2F2;
+}
+
+.notif-item-unread {
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.notif-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.toast-notif-container {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  max-width: 390px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 140;
+  pointer-events: none;
+}
+
+.toast-notif {
+  pointer-events: auto;
+  background: #FFFFFF;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid #F59E0B;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  cursor: pointer;
+  animation: slideInToast 0.22s ease-out;
+}
+
+.toast-warn {
+  border-left-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+.toast-danger {
+  border-left-color: var(--danger);
+  background: #FEF2F2;
+}
+
+.toast-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.toast-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.toast-body {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+@keyframes slideInToast {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media print {
+  .toast-notif-container,
+  #modal-notif-pelanggaran,
+  .btn-notif-bell {
+    display: none !important;
   }
 }
