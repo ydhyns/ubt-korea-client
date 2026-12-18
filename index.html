@@ -1,509 +1,568 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>YSKR UBT EPS-TOPIK</title>
-<link rel="stylesheet" href="css/style.css">
-<link id="app-manifest" rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="img/logo_yskr.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>YSKR UBT EPS-TOPIK</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link id="app-manifest" rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="img/logo_yskr.png">
 </head>
 <body>
-<div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
-<h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
-<p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
-Halaman ini hanya dapat diakses melalui aplikasi resmi <b id="blokir-app-name">YSKR UBT EPS-TOPIK</b>.
-</p>
-<p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
-<b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
-</p>
-</div>
-​<script>
-(function() {
-const params = new URLSearchParams(window.location.search);
-const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
-const apiParam = params.get("api");
-​if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
-localStorage.setItem("ubt_brand_mode", "lpk");
-} else if (modeParam === "yskr") {
-localStorage.setItem("ubt_brand_mode", "yskr");
-}
-​// Simpan URL API kustom hanya bila berasal dari domain resmi Google Apps Script
-if (apiParam) {
-const apiTrim = apiParam.trim();
-if (/^https://script.google.com//i.test(apiTrim)) {
-localStorage.setItem("ubt_custom_api", apiTrim);
-}
-} else if (modeParam === "yskr") {
-localStorage.removeItem("ubt_custom_api");
-}
-​const savedMode = (localStorage.getItem("ubt_brand_mode") || "yskr").toLowerCase();
-window.UBT_MODE = (savedMode === "lpk" || savedMode.startsWith("lpk")) ? "lpk" : "yskr";
-window.IS_LPK_MODE = window.UBT_MODE === "lpk";
-​if (window.IS_LPK_MODE) {
-document.body.classList.add("mode-lpk");
-const manifestEl = document.getElementById("app-manifest");
-if (manifestEl) manifestEl.setAttribute("href", "manifest_lpk.json");
-} else {
-document.body.classList.remove("mode-lpk");
-}
-​const isApkAndroid = typeof window.AndroidApp !== "undefined";
-const isStandalone = window.navigator.standalone === true ||
-(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-const isPreviewMode = params.get("preview") === "1";
-​if (!isApkAndroid && !isStandalone && !isPreviewMode) {
-window.UBT_ACCESS_BLOCKED = true;
-document.addEventListener("DOMContentLoaded", function() {
-if (window.IS_LPK_MODE) {
-const blokirEl = document.getElementById("blokir-app-name");
-if (blokirEl) blokirEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
-}
-const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
-document.body.innerHTML = pesanBlokir;
-document.getElementById("layar-blokir").style.display = "block";
-});
-}
-})();
-</script>
-​<!-- =========================================================
-LAYAR 1: GERBANG LOGIN (#view-login)
-========================================================= -->
-<section id="view-login" class="view active">
-<div class="login-wrapper">
-<div class="card login-card">
-<img id="login-logo-img" src="img/logo_yskr.png" alt="Logo UBT" class="login-logo">
-<h1 id="login-app-title" class="app-title">YSKR UBT EPS-TOPIK</h1>
-<p class="app-subtitle">Simulasi Ubiquitous-Based Test (UBT)</p>
-​<form id="form-login" autocomplete="off">
-<div class="form-group">
-<label for="input-username">Username Peserta</label>
-<input type="text" id="input-username" placeholder="Masukkan username" required>
-</div>
-​<div class="form-group">
-<label for="input-password">Kata Sandi</label>
-<div class="password-box">
-<input type="password" id="input-password" placeholder="Masukkan password" required>
-<button type="button" id="btn-toggle-pass" class="btn-icon" aria-label="Tampilkan Sandi" onclick="toggleSandi()">Tampilkan</button>
-</div>
-</div>
-​<div id="login-error" class="alert alert-danger hidden"></div>
-​<button type="submit" id="btn-login" class="btn btn-primary btn-block">
-MASUK UJIAN
-</button>
-</form>
-​<div class="login-footer">
-<button type="button" id="btn-keluar-login" class="btn btn-outline btn-block">
-Keluar Aplikasi
-</button>
-<p class="security-note">
-Layar dilindungi anti-tangkapan layar. Dilarang berpindah aplikasi saat ujian berlangsung.
-</p>
-<p class="dev-credit">Developed by YS</p>
-</div>
-</div>
-</div>
-</section>
-​<!-- =========================================================
-LAYAR 2: DASHBOARD PAKET UJIAN (#view-dashboard)
-========================================================= -->
-<section id="view-dashboard" class="view hidden">
-<header class="topbar">
-<div class="topbar-brand">
-<strong id="dash-brand-title">YSKR UBT</strong>
-<span id="dash-nama-siswa" class="sub-text">Peserta</span>
-</div>
-<div class="topbar-actions">
-<button type="button" id="btn-notif-dash" class="btn btn-sm btn-light-outline btn-notif-bell hidden" aria-label="Notifikasi Pelanggaran">
-🔔 <span id="badge-notif-dash" class="notif-badge hidden">0</span>
-</button>
-<button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
-</div>
-</header>
-​<main class="container">
-<div class="card profile-banner">
-<div>
-<div class="label-sm">ID Peserta</div>
-<strong id="dash-username">-</strong>
-<div id="dash-kelas-role" class="sub-text" style="font-size:12px; margin-top:2px;"></div>
-</div>
-<div class="text-right">
-<div class="label-sm">Standar Ujian</div>
-<span class="badge badge-read">40 Soal • 50 Menit</span>
-</div>
-</div>
-​<!-- Tombol Khusus Guru & Admin LPK untuk Rekap Nilai Kelas -->
-<div id="panel-guru-actions" class="hidden" style="margin-bottom:14px;">
-<button type="button" id="btn-buka-laporan" class="btn btn-accent btn-block">
-📊 Rekap Nilai Kelas
-</button>
-</div>
-​<div id="banner-antrean" class="alert alert-warning hidden">
-<span>Ada hasil ujian yang belum terkirim ke server.</span>
-<button type="button" id="btn-kirim-antrean" class="btn btn-sm btn-primary">Kirim Sekarang</button>
-</div>
-​<div class="section-header">
-<h2>Daftar Paket Ujian</h2>
-<button type="button" id="btn-refresh-katalog" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
-</div>
-​<div id="list-paket" class="paket-list">
-<div class="loading-box">Memuat daftar paket ujian...</div>
-</div>
-​<div class="dash-bottom-actions">
-<button type="button" id="btn-keluar-dash" class="btn btn-outline btn-block">
-Keluar Aplikasi
-</button>
-<p class="dev-credit">Developed by YS</p>
-</div>
-</main>
-</section>
-​<!-- =========================================================
-LAYAR 3: RUANG UJIAN UBT (#view-ujian)
-========================================================= -->
-<section id="view-ujian" class="view hidden">
-<header class="exam-topbar">
-<div class="exam-meta">
-<span id="exam-nomor" class="exam-no">1 / 40</span>
-<span id="exam-bagian" class="badge badge-read">READING</span>
-<span id="exam-tipe-badge" class="badge badge-neutral">Tipe 1</span>
-</div>
-<div class="exam-controls">
-<div id="exam-timer" class="timer-box">50:00</div>
-<button type="button" id="btn-buka-grid" class="btn btn-sm btn-light-outline">⊞ Grid</button>
-</div>
-</header>
-​<main class="exam-body">
-<div class="card stimulus-card">
-<div id="soal-instruksi" class="soal-instruksi"></div>
-<div id="soal-teks" class="soal-teks hidden"></div>
-<div id="soal-gambar-wrap" class="soal-gambar-wrap hidden">
-<img id="soal-gambar" src="" alt="Gambar Soal">
-</div>
-​<div id="soal-audio-wrap" class="audio-player-box hidden">
-<button type="button" id="btn-play-soal" class="btn btn-accent">
-▶ Putar Audio Soal
-</button>
-<span id="status-audio-soal" class="audio-quota">Sisa: 1x</span>
-</div>
-</div>
-​<div class="card options-card">
-<div id="opsi-container" class="opsi-list"></div>
-</div>
-</main>
-​<footer class="exam-bottombar">
-<button type="button" id="btn-prev" class="btn btn-primary">◀ Prev</button>
-<button type="button" id="btn-next" class="btn btn-primary">Next ▶</button>
-<button type="button" id="btn-selesai" class="btn btn-success hidden">✔ Selesai</button>
-</footer>
-</section>
-​<!-- =========================================================
-LAYAR 4: HASIL AKHIR UJIAN (#view-hasil)
-========================================================= -->
-<section id="view-hasil" class="view hidden">
-<header class="topbar">
-<div class="topbar-brand"><strong>HASIL SIMULASI UBT</strong></div>
-</header>
-​<main class="container">
-<div class="card result-card">
-<div id="hasil-kode-set" class="label-sm">SET_001</div>
-<h2 id="hasil-nama-siswa" class="result-name">Nama Peserta</h2>
-​<div id="hasil-status-badge" class="status-pill status-lulus">LULUS (≥ 80)</div>
-<div id="hasil-pelanggaran-info" class="alert hidden" style="text-align:left;"></div>
-​<div class="score-total-box">
-<div class="label-sm">Total Nilai Akhir</div>
-<div id="hasil-total-skor" class="score-big">0</div>
-<div id="hasil-jumlah-benar" class="sub-text">Benar: 0 / 40 Soal</div>
-</div>
-​<div class="score-grid">
-<div class="score-item">
-<span>Reading (20 Soal)</span>
-<strong id="hasil-skor-reading">0</strong>
-</div>
-<div class="score-item">
-<span>Listening (20 Soal)</span>
-<strong id="hasil-skor-listening">0</strong>
-</div>
-</div>
-​<div id="hasil-sync-info" class="sync-note">Menyimpan nilai ke server...</div>
-​<div class="result-actions">
-<button type="button" id="btn-buka-review" class="btn btn-primary btn-block">
-📋 Review Jawaban Saya
-</button>
-<button type="button" id="btn-buka-pembahasan" class="btn btn-outline btn-block" disabled>
-📖 Pembahasan Soal (Belum Tersedia)
-</button>
-<button type="button" id="btn-ke-dashboard" class="btn btn-light-border btn-block">
-🏠 Kembali ke Dashboard
-</button>
-</div>
-</div>
-</main>
-</section>
-​<!-- =========================================================
-LAYAR 5: REVIEW JAWABAN & PEMBAHASAN (#view-review)
-========================================================= -->
-<section id="view-review" class="view hidden">
-<header class="exam-topbar">
-<div class="exam-meta">
-<span id="rev-judul-mode" class="exam-no">REVIEW JAWABAN</span>
-<span id="rev-nomor" class="badge badge-neutral">1 / 40</span>
-</div>
-<div class="topbar-actions">
-<button type="button" id="btn-rev-toggle-kunci" class="btn btn-sm btn-light-outline hidden">Sembunyikan Kunci</button>
-<button type="button" id="btn-tutup-review" class="btn btn-sm btn-light-outline">✕ Tutup</button>
-</div>
-</header>
-​<main class="exam-body">
-<div id="rev-status-banner" class="alert">Status Jawaban</div>
-​<div class="card stimulus-card">
-<div id="rev-instruksi" class="soal-instruksi"></div>
-<div id="rev-teks" class="soal-teks hidden"></div>
-<div id="rev-gambar-wrap" class="soal-gambar-wrap hidden">
-<img id="rev-gambar" src="" alt="Gambar Soal">
-</div>
-<div id="rev-audio-wrap" class="audio-player-box hidden">
-<button type="button" id="btn-rev-play-soal" class="btn btn-accent">
-▶ Putar Audio Soal (Bebas)
-</button>
-</div>
-</div>
-​<div class="card options-card">
-<div id="rev-opsi-container" class="opsi-list"></div>
-</div>
-​<div id="rev-pembahasan-box" class="card pembahasan-card hidden">
-<h3>📖 Pembahasan & Terjemahan</h3>
-<div id="rev-transkrip-wrap" class="pembahasan-section hidden">
-<strong>Transkrip Audio:</strong>
-<pre id="rev-transkrip" class="pre-text"></pre>
-</div>
-<div class="pembahasan-section">
-<strong>Terjemahan:</strong>
-<pre id="rev-terjemahan" class="pre-text"></pre>
-</div>
-<div class="pembahasan-section">
-<strong>Penjelasan:</strong>
-<p id="rev-penjelasan"></p>
-</div>
-<div id="rev-kosakata-wrap" class="pembahasan-section hidden">
-<strong>Kosakata Penting:</strong>
-<ul id="rev-kosakata" class="kosa-list"></ul>
-</div>
-</div>
-</main>
-​<footer class="exam-bottombar">
-<button type="button" id="btn-rev-prev" class="btn btn-primary">◀ Prev</button>
-<button type="button" id="btn-rev-next" class="btn btn-primary">Next ▶</button>
-</footer>
-</section>
-​<!-- =========================================================
-LAYAR 6: REKAP NILAI KELAS (#view-laporan — KHUSUS GURU & ADMIN)
-========================================================= -->
-<section id="view-laporan" class="view hidden">
-<header class="topbar">
-<div class="topbar-brand">
-<strong>REKAP NILAI KELAS</strong>
-<span id="lap-info-role" class="sub-text">Pengajar / Admin</span>
-</div>
-<div class="topbar-actions">
-<button type="button" id="btn-notif-lap" class="btn btn-sm btn-light-outline btn-notif-bell" aria-label="Notifikasi Pelanggaran">
-🔔 <span id="badge-notif-lap" class="notif-badge hidden">0</span>
-</button>
-<button type="button" id="btn-tutup-laporan" class="btn btn-sm btn-light-outline">✕ Tutup</button>
-</div>
-</header>
-​<main class="container laporan-container">
-<div class="card laporan-filter-card">
-<div class="filter-grid">
-<div class="form-group" style="margin-bottom:0;">
-<label for="filter-lap-kelas">Filter Kelas</label>
-<select id="filter-lap-kelas" class="form-select">
-<option value="ALL">Semua Kelas</option>
-</select>
-</div>
-<div class="form-group" style="margin-bottom:0;">
-<label for="filter-lap-paket">Filter Paket Soal</label>
-<select id="filter-lap-paket" class="form-select">
-<option value="ALL">Semua Paket</option>
-</select>
-</div>
-</div>
-<button type="button" id="btn-refresh-laporan" class="btn btn-primary btn-block" style="margin-top:10px;">
-↻ Muat Data Nilai
-</button>
-​<div class="laporan-print-bar">
-<label class="checkbox-label">
-<input type="checkbox" id="chk-sertakan-detail" checked>
-<span>Sertakan daftar tipe & detail jawaban siswa saat cetak</span>
-</label>
-<div class="print-btn-group">
-<button type="button" id="btn-cetak-lap-pdf" class="btn btn-sm btn-danger">
-🖨 Cetak / Unduh PDF
-</button>
-</div>
-</div>
-</div>
-​<div class="laporan-stats-grid">
-<div class="stat-box">
-<span class="label-sm">Total Ujian</span>
-<strong id="lap-stat-total">0</strong>
-</div>
-<div class="stat-box">
-<span class="label-sm">Rata-Rata</span>
-<strong id="lap-stat-rata">0</strong>
-</div>
-<div class="stat-box">
-<span class="label-sm">Lulus (≥80)</span>
-<strong id="lap-stat-lulus">0</strong>
-</div>
-<div class="stat-box stat-box-warn">
-<span class="label-sm">Pelanggaran</span>
-<strong id="lap-stat-pelanggaran">0</strong>
-</div>
-</div>
-​<div id="lap-error" class="alert alert-danger hidden"></div>
-​<div id="lap-list-container">
-<div class="loading-box">Memuat data rekap nilai...</div>
-</div>
-</main>
-</section>
-​<!-- =========================================================
-MODAL: PETA NAVIGASI NOMOR 1 - 40 (#modal-grid)
-========================================================= -->
-<div id="modal-grid" class="modal hidden">
-<div class="modal-content">
-<div class="modal-header">
-<h3>Navigasi Nomor Soal</h3>
-<button type="button" id="btn-tutup-grid" class="btn-close">✕</button>
-</div>
-<div class="grid-legend">
-<span><i class="dot dot-answered"></i> Terjawab</span>
-<span><i class="dot dot-empty"></i> Kosong</span>
-</div>
-<div id="grid-nomor-container" class="nomor-grid"></div>
-</div>
-</div>
-​<!-- =========================================================
-MODAL: DETAIL JAWABAN SISWA (#modal-detail-jawaban)
-========================================================= -->
-<div id="modal-detail-jawaban" class="modal hidden">
-<div class="modal-content">
-<div class="modal-header">
-<h3 id="detail-jwb-title">Detail Jawaban Siswa</h3>
-<button type="button" id="btn-tutup-detail-jwb" class="btn-close">✕</button>
-</div>
-<div id="detail-jwb-meta" class="sub-text" style="margin-bottom:10px;"></div>
-<div id="detail-jwb-pelanggaran" class="alert hidden" style="text-align:left;"></div>
-<div id="detail-jwb-grid" class="detail-jwb-grid"></div>
-<div class="modal-actions">
-<button type="button" id="btn-ok-detail-jwb" class="btn btn-primary btn-block">Tutup</button>
-</div>
-</div>
-</div>
-​<!-- =========================================================
-MODAL: PERINGATAN ANTI-CHEAT / KONFIRMASI (#modal-alert)
-========================================================= -->
-<div id="modal-alert" class="modal hidden">
-<div class="modal-content modal-sm">
-<h3 id="modal-alert-title">Peringatan</h3>
-<p id="modal-alert-msg"></p>
-<div id="modal-alert-actions" class="modal-actions">
-<button type="button" id="btn-modal-ok" class="btn btn-primary btn-block">Mengerti</button>
-</div>
-</div>
-</div>
-​<!-- =========================================================
-MODAL: PERBESAR GAMBAR SOAL (#modal-zoom)
-========================================================= -->
-<div id="modal-zoom" class="modal hidden">
-<div class="zoom-box">
-<div class="zoom-toolbar">
-<button type="button" id="btn-zoom-toggle" class="btn btn-sm btn-light-outline">🔍 Perbesar 2x</button>
-<button type="button" id="btn-tutup-zoom" class="btn btn-sm btn-danger">✕ Tutup</button>
-</div>
-<div class="zoom-scroll-area" id="zoom-scroll-area">
-<img id="zoom-img-target" src="" alt="Perbesar Gambar">
-</div>
-</div>
-</div>
-​<!-- =========================================================
-MODAL: NOTIFIKASI PELANGGARAN SISWA (#modal-notif-pelanggaran)
-========================================================= -->
-<div id="modal-notif-pelanggaran" class="modal hidden">
-<div class="modal-content">
-<div class="modal-header">
-<h3>🔔 Notifikasi Pelanggaran Siswa</h3>
-<button type="button" id="btn-tutup-notif" class="btn-close">✕</button>
-</div>
-<div class="notif-toolbar">
-<span id="notif-status-sync" class="sub-text" style="font-size:12px;">Pemantauan otomatis aktif tiap 15 detik</span>
-<button type="button" id="btn-refresh-notif" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
-</div>
-<div id="notif-list-container" class="notif-list">
-<div class="sub-text text-center" style="padding:16px;">Belum ada pelanggaran tercatat.</div>
-</div>
-<div class="modal-actions">
-<button type="button" id="btn-tandai-baca-notif" class="btn btn-light-border" style="flex:1;">Tandai Dibaca</button>
-<button type="button" id="btn-ok-notif" class="btn btn-primary" style="flex:1;">Tutup</button>
-</div>
-</div>
-</div>
-​<!-- WADAH TOAST NOTIFIKASI REAL-TIME AKUN GURU -->
-<div id="toast-notif-container" class="toast-notif-container" aria-live="assertive"></div>
-​<!-- AREA KHUSUS CETAK / UNDUH PDF (TERSEMBUNYI DI LAYAR, TAMPIL SAAT PRINT) -->
-<div id="print-area" class="print-only"></div>
-​<audio id="global-audio" preload="none"></audio>
-​<script>
-function toggleSandi() {
-const inputPass = document.getElementById("input-password");
-const btnPass = document.getElementById("btn-toggle-pass");
-if (!inputPass || !btnPass) return;
-​if (inputPass.type === "password") {
-inputPass.type = "text";
-btnPass.textContent = "Sembunyikan";
-btnPass.setAttribute("aria-label", "Sembunyikan Sandi");
-} else {
-inputPass.type = "password";
-btnPass.textContent = "Tampilkan";
-btnPass.setAttribute("aria-label", "Tampilkan Sandi");
-}
-}
-​document.addEventListener("DOMContentLoaded", function() {
-if (window.UBT_ACCESS_BLOCKED) return;
-const isLpk = Boolean(window.IS_LPK_MODE);
-​if (isLpk) {
-document.body.classList.add("mode-lpk");
-const logoEl = document.getElementById("login-logo-img");
-const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
-const titleEl = document.getElementById("login-app-title");
-const dashBrandEl = document.getElementById("dash-brand-title");
-const blokirNameEl = document.getElementById("blokir-app-name");
-​if (logoEl) {
-logoEl.src = "img/logo_lpk.png";
-logoEl.alt = "Logo LPK UBT";
-}
-if (appleIconEl) appleIconEl.href = "img/logo_lpk.png";
-if (titleEl) titleEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
-if (dashBrandEl) dashBrandEl.textContent = "LPK UBT";
-if (blokirNameEl) blokirNameEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
-document.title = "LPK BUSAN UBT EPS-TOPIK";
-​const btnPembahasan = document.getElementById("btn-buka-pembahasan");
-const boxPembahasan = document.getElementById("rev-pembahasan-box");
-if (btnPembahasan) {
-btnPembahasan.style.display = "none";
-btnPembahasan.disabled = true;
-}
-if (boxPembahasan) {
-boxPembahasan.style.display = "none";
-boxPembahasan.classList.add("hidden");
-}
-} else {
-document.body.classList.remove("mode-lpk");
-}
-});
-</script>
-​<script src="js/jszip.min.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/app.js"></script>
+  <div id="layar-blokir" style="display:none; text-align:center; padding:48px 20px; font-family:system-ui, sans-serif;">
+    <h2 style="color:#0F172A; margin-bottom:10px;">Akses Dibatasi</h2>
+    <p style="color:#475569; font-size:14px; line-height:1.6; max-width:360px; margin:0 auto 16px;">
+      Halaman ini hanya dapat diakses melalui aplikasi resmi <b id="blokir-app-name">YSKR UBT EPS-TOPIK</b>.
+    </p>
+    <p style="font-size:13px; color:#64748B; background:#F8FAFC; border:1px solid #CBD5E1; padding:12px; border-radius:8px; max-width:360px; margin:0 auto;">
+      <b>Pengguna iPhone:</b> Buka halaman ini di <b>Safari</b>, ketuk ikon <b>Bagikan (Share)</b>, lalu pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
+    </p>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = (params.get("mode") || params.get("lpk") || "").toLowerCase();
+      const apiParam = params.get("api");
+
+      if (modeParam === "lpk" || modeParam.startsWith("lpk")) {
+        localStorage.setItem("ubt_brand_mode", "lpk");
+      } else if (modeParam === "yskr") {
+        localStorage.setItem("ubt_brand_mode", "yskr");
+      }
+
+      // Simpan URL API kustom hanya bila berasal dari domain resmi Google Apps Script
+      if (apiParam) {
+        const apiTrim = apiParam.trim();
+        if (/^https:\/\/script\.google\.com\//i.test(apiTrim)) {
+          localStorage.setItem("ubt_custom_api", apiTrim);
+        }
+      } else if (modeParam === "yskr") {
+        localStorage.removeItem("ubt_custom_api");
+      }
+
+      const savedMode = (localStorage.getItem("ubt_brand_mode") || "yskr").toLowerCase();
+      window.UBT_MODE = (savedMode === "lpk" || savedMode.startsWith("lpk")) ? "lpk" : "yskr";
+      window.IS_LPK_MODE = window.UBT_MODE === "lpk";
+
+      if (window.IS_LPK_MODE) {
+        document.body.classList.add("mode-lpk");
+        const manifestEl = document.getElementById("app-manifest");
+        if (manifestEl) manifestEl.setAttribute("href", "manifest_lpk.json");
+      } else {
+        document.body.classList.remove("mode-lpk");
+      }
+
+      const isApkAndroid = typeof window.AndroidApp !== "undefined";
+      const isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const isPreviewMode = params.get("preview") === "1";
+
+      if (!isApkAndroid && !isStandalone && !isPreviewMode) {
+        window.UBT_ACCESS_BLOCKED = true;
+        document.addEventListener("DOMContentLoaded", function() {
+          if (window.IS_LPK_MODE) {
+            const blokirEl = document.getElementById("blokir-app-name");
+            if (blokirEl) blokirEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
+          }
+          const pesanBlokir = document.getElementById("layar-blokir").outerHTML;
+          document.body.innerHTML = pesanBlokir;
+          document.getElementById("layar-blokir").style.display = "block";
+        });
+      }
+    })();
+  </script>
+
+  <!-- =========================================================
+       LAYAR 1: GERBANG LOGIN (#view-login)
+       ========================================================= -->
+  <section id="view-login" class="view active">
+    <div class="login-wrapper">
+      <div class="card login-card">
+        <img id="login-logo-img" src="img/logo_yskr.png" alt="Logo UBT" class="login-logo">
+        <h1 id="login-app-title" class="app-title">YSKR UBT EPS-TOPIK</h1>
+        <p class="app-subtitle">Simulasi Ubiquitous-Based Test (UBT)</p>
+
+        <form id="form-login" autocomplete="off">
+          <div class="form-group">
+            <label for="input-username">Username Peserta</label>
+            <input type="text" id="input-username" placeholder="Masukkan username" required>
+          </div>
+
+          <div class="form-group">
+            <label for="input-password">Kata Sandi</label>
+            <div class="password-box">
+              <input type="password" id="input-password" placeholder="Masukkan password" required>
+              <button type="button" id="btn-toggle-pass" class="btn-icon" aria-label="Tampilkan Sandi" onclick="toggleSandi()">Tampilkan</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert alert-danger hidden"></div>
+
+          <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+            MASUK UJIAN
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <button type="button" id="btn-keluar-login" class="btn btn-outline btn-block">
+            Keluar Aplikasi
+          </button>
+          <p class="security-note">
+            Layar dilindungi anti-tangkapan layar. Dilarang berpindah aplikasi saat ujian berlangsung.
+          </p>
+          <p class="dev-credit">Developed by YS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 2: DASHBOARD PAKET UJIAN (#view-dashboard)
+       ========================================================= -->
+  <section id="view-dashboard" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <strong id="dash-brand-title">YSKR UBT</strong>
+        <span id="dash-nama-siswa" class="sub-text">Peserta</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-notif-dash" class="btn btn-sm btn-light-outline btn-notif-bell hidden" aria-label="Notifikasi Pelanggaran">
+          🔔 <span id="badge-notif-dash" class="notif-badge hidden">0</span>
+        </button>
+        <button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card profile-banner">
+        <div>
+          <div class="label-sm">ID Peserta</div>
+          <strong id="dash-username">-</strong>
+          <div id="dash-kelas-role" class="sub-text" style="font-size:12px; margin-top:2px;"></div>
+        </div>
+        <div class="text-right">
+          <div class="label-sm">Standar Ujian</div>
+          <span class="badge badge-read">40 Soal • 50 Menit</span>
+        </div>
+      </div>
+
+      <!-- Tombol Khusus Guru & Admin LPK untuk Rekap Nilai Kelas -->
+      <div id="panel-guru-actions" class="hidden" style="margin-bottom:14px;">
+        <button type="button" id="btn-buka-laporan" class="btn btn-accent btn-block">
+          📊 Rekap Nilai Kelas
+        </button>
+      </div>
+
+      <div id="banner-antrean" class="alert alert-warning hidden">
+        <span>Ada hasil ujian yang belum terkirim ke server.</span>
+        <button type="button" id="btn-kirim-antrean" class="btn btn-sm btn-primary">Kirim Sekarang</button>
+      </div>
+
+      <div class="section-header">
+        <h2>Daftar Paket Ujian</h2>
+        <button type="button" id="btn-refresh-katalog" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
+      </div>
+
+      <div id="list-paket" class="paket-list">
+        <div class="loading-box">Memuat daftar paket ujian...</div>
+      </div>
+
+      <div class="dash-bottom-actions">
+        <button type="button" id="btn-keluar-dash" class="btn btn-outline btn-block">
+          Keluar Aplikasi
+        </button>
+        <p class="dev-credit">Developed by YS</p>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 3: RUANG UJIAN UBT (#view-ujian)
+       ========================================================= -->
+  <section id="view-ujian" class="view hidden">
+    <header class="exam-topbar">
+      <div class="exam-meta">
+        <span id="exam-nomor" class="exam-no">1 / 40</span>
+        <span id="exam-bagian" class="badge badge-read">READING</span>
+        <span id="exam-tipe-badge" class="badge badge-neutral">Tipe 1</span>
+      </div>
+      <div class="exam-controls">
+        <div id="exam-timer" class="timer-box">50:00</div>
+        <button type="button" id="btn-buka-grid" class="btn btn-sm btn-light-outline">⊞ Grid</button>
+      </div>
+    </header>
+
+    <main class="exam-body">
+      <div class="card stimulus-card">
+        <div id="soal-instruksi" class="soal-instruksi"></div>
+        <div id="soal-teks" class="soal-teks hidden"></div>
+        <div id="soal-gambar-wrap" class="soal-gambar-wrap hidden">
+          <img id="soal-gambar" src="" alt="Gambar Soal">
+        </div>
+
+        <div id="soal-audio-wrap" class="audio-player-box hidden">
+          <button type="button" id="btn-play-soal" class="btn btn-accent">
+            ▶ Putar Audio Soal
+          </button>
+          <span id="status-audio-soal" class="audio-quota">Sisa: 1x</span>
+        </div>
+      </div>
+
+      <div class="card options-card">
+        <div id="opsi-container" class="opsi-list"></div>
+      </div>
+    </main>
+
+    <footer class="exam-bottombar">
+      <button type="button" id="btn-prev" class="btn btn-primary">◀ Prev</button>
+      <button type="button" id="btn-next" class="btn btn-primary">Next ▶</button>
+      <button type="button" id="btn-selesai" class="btn btn-success hidden">✔ Selesai</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 4: HASIL AKHIR UJIAN (#view-hasil)
+       ========================================================= -->
+  <section id="view-hasil" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand"><strong>HASIL SIMULASI UBT</strong></div>
+    </header>
+
+    <main class="container">
+      <div class="card result-card">
+        <div id="hasil-kode-set" class="label-sm">SET_001</div>
+        <h2 id="hasil-nama-siswa" class="result-name">Nama Peserta</h2>
+
+        <div id="hasil-status-badge" class="status-pill status-lulus">LULUS (≥ 80)</div>
+        <div id="hasil-pelanggaran-info" class="alert hidden" style="text-align:left;"></div>
+
+        <div class="score-total-box">
+          <div class="label-sm">Total Nilai Akhir</div>
+          <div id="hasil-total-skor" class="score-big">0</div>
+          <div id="hasil-jumlah-benar" class="sub-text">Benar: 0 / 40 Soal</div>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-item">
+            <span>Reading (20 Soal)</span>
+            <strong id="hasil-skor-reading">0</strong>
+          </div>
+          <div class="score-item">
+            <span>Listening (20 Soal)</span>
+            <strong id="hasil-skor-listening">0</strong>
+          </div>
+        </div>
+
+        <div id="hasil-sync-info" class="sync-note">Menyimpan nilai ke server...</div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-buka-review" class="btn btn-primary btn-block">
+            📋 Review Jawaban Saya
+          </button>
+          <button type="button" id="btn-buka-pembahasan" class="btn btn-outline btn-block" disabled>
+            📖 Pembahasan Soal (Belum Tersedia)
+          </button>
+          <button type="button" id="btn-ke-dashboard" class="btn btn-light-border btn-block">
+            🏠 Kembali ke Dashboard
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 5: REVIEW JAWABAN & PEMBAHASAN (#view-review)
+       ========================================================= -->
+  <section id="view-review" class="view hidden">
+    <header class="exam-topbar">
+      <div class="exam-meta">
+        <span id="rev-judul-mode" class="exam-no">REVIEW JAWABAN</span>
+        <span id="rev-nomor" class="badge badge-neutral">1 / 40</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-rev-toggle-kunci" class="btn btn-sm btn-light-outline hidden">Sembunyikan Kunci</button>
+        <button type="button" id="btn-tutup-review" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      </div>
+    </header>
+
+    <main class="exam-body">
+      <div id="rev-status-banner" class="alert">Status Jawaban</div>
+
+      <div class="card stimulus-card">
+        <div id="rev-instruksi" class="soal-instruksi"></div>
+        <div id="rev-teks" class="soal-teks hidden"></div>
+        <div id="rev-gambar-wrap" class="soal-gambar-wrap hidden">
+          <img id="rev-gambar" src="" alt="Gambar Soal">
+        </div>
+        <div id="rev-audio-wrap" class="audio-player-box hidden">
+          <button type="button" id="btn-rev-play-soal" class="btn btn-accent">
+            ▶ Putar Audio Soal (Bebas)
+          </button>
+        </div>
+      </div>
+
+      <div class="card options-card">
+        <div id="rev-opsi-container" class="opsi-list"></div>
+      </div>
+
+      <div id="rev-pembahasan-box" class="card pembahasan-card hidden">
+        <h3>📖 Pembahasan &amp; Terjemahan</h3>
+        <div id="rev-transkrip-wrap" class="pembahasan-section hidden">
+          <strong>Transkrip Audio:</strong>
+          <pre id="rev-transkrip" class="pre-text"></pre>
+        </div>
+        <div class="pembahasan-section">
+          <strong>Terjemahan:</strong>
+          <pre id="rev-terjemahan" class="pre-text"></pre>
+        </div>
+        <div class="pembahasan-section">
+          <strong>Penjelasan:</strong>
+          <p id="rev-penjelasan"></p>
+        </div>
+        <div id="rev-kosakata-wrap" class="pembahasan-section hidden">
+          <strong>Kosakata Penting:</strong>
+          <ul id="rev-kosakata" class="kosa-list"></ul>
+        </div>
+      </div>
+    </main>
+
+    <footer class="exam-bottombar">
+      <button type="button" id="btn-rev-prev" class="btn btn-primary">◀ Prev</button>
+      <button type="button" id="btn-rev-next" class="btn btn-primary">Next ▶</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       LAYAR 6: REKAP NILAI KELAS (#view-laporan — KHUSUS GURU & ADMIN)
+       ========================================================= -->
+  <section id="view-laporan" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <strong>REKAP NILAI KELAS</strong>
+        <span id="lap-info-role" class="sub-text">Pengajar / Admin</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-notif-lap" class="btn btn-sm btn-light-outline btn-notif-bell" aria-label="Notifikasi Pelanggaran">
+          🔔 <span id="badge-notif-lap" class="notif-badge hidden">0</span>
+        </button>
+        <button type="button" id="btn-tutup-laporan" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      </div>
+    </header>
+
+    <main class="container laporan-container">
+      <div class="card laporan-filter-card">
+        <div class="filter-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-lap-kelas">Filter Kelas</label>
+            <select id="filter-lap-kelas" class="form-select">
+              <option value="ALL">Semua Kelas</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-lap-paket">Filter Paket Soal</label>
+            <select id="filter-lap-paket" class="form-select">
+              <option value="ALL">Semua Paket</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-refresh-laporan" class="btn btn-primary btn-block" style="margin-top:10px;">
+          ↻ Muat Data Nilai
+        </button>
+
+        <div class="laporan-print-bar">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-sertakan-detail" checked>
+            <span>Sertakan daftar tipe &amp; detail jawaban siswa saat cetak</span>
+          </label>
+          <div class="print-btn-group">
+            <button type="button" id="btn-cetak-lap-pdf" class="btn btn-sm btn-danger">
+              🖨 Cetak / Unduh PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="laporan-stats-grid">
+        <div class="stat-box">
+          <span class="label-sm">Total Ujian</span>
+          <strong id="lap-stat-total">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label-sm">Rata-Rata</span>
+          <strong id="lap-stat-rata">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label-sm">Lulus (≥80)</span>
+          <strong id="lap-stat-lulus">0</strong>
+        </div>
+        <div class="stat-box stat-box-warn">
+          <span class="label-sm">Pelanggaran</span>
+          <strong id="lap-stat-pelanggaran">0</strong>
+        </div>
+      </div>
+
+      <div id="lap-error" class="alert alert-danger hidden"></div>
+
+      <div id="lap-list-container">
+        <div class="loading-box">Memuat data rekap nilai...</div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       MODAL: PETA NAVIGASI NOMOR 1 - 40 (#modal-grid)
+       ========================================================= -->
+  <div id="modal-grid" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Navigasi Nomor Soal</h3>
+        <button type="button" id="btn-tutup-grid" class="btn-close">✕</button>
+      </div>
+      <div class="grid-legend">
+        <span><i class="dot dot-answered"></i> Terjawab</span>
+        <span><i class="dot dot-empty"></i> Kosong</span>
+      </div>
+      <div id="grid-nomor-container" class="nomor-grid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: DETAIL JAWABAN SISWA (#modal-detail-jawaban)
+       ========================================================= -->
+  <div id="modal-detail-jawaban" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="detail-jwb-title">Detail Jawaban Siswa</h3>
+        <button type="button" id="btn-tutup-detail-jwb" class="btn-close">✕</button>
+      </div>
+      <div id="detail-jwb-meta" class="sub-text" style="margin-bottom:10px;"></div>
+      <div id="detail-jwb-pelanggaran" class="alert hidden" style="text-align:left;"></div>
+      <div id="detail-jwb-grid" class="detail-jwb-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-ok-detail-jwb" class="btn btn-primary btn-block">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PERINGATAN ANTI-CHEAT / KONFIRMASI (#modal-alert)
+       ========================================================= -->
+  <div id="modal-alert" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <h3 id="modal-alert-title">Peringatan</h3>
+      <p id="modal-alert-msg"></p>
+      <div id="modal-alert-actions" class="modal-actions">
+        <button type="button" id="btn-modal-ok" class="btn btn-primary btn-block">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PERBESAR GAMBAR SOAL (#modal-zoom)
+       ========================================================= -->
+  <div id="modal-zoom" class="modal hidden">
+    <div class="zoom-box">
+      <div class="zoom-toolbar">
+        <button type="button" id="btn-zoom-toggle" class="btn btn-sm btn-light-outline">🔍 Perbesar 2x</button>
+        <button type="button" id="btn-tutup-zoom" class="btn btn-sm btn-danger">✕ Tutup</button>
+      </div>
+      <div class="zoom-scroll-area" id="zoom-scroll-area">
+        <img id="zoom-img-target" src="" alt="Perbesar Gambar">
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: NOTIFIKASI PELANGGARAN SISWA (#modal-notif-pelanggaran)
+       ========================================================= -->
+  <div id="modal-notif-pelanggaran" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🔔 Notifikasi Pelanggaran Siswa</h3>
+        <button type="button" id="btn-tutup-notif" class="btn-close">✕</button>
+      </div>
+      <div class="notif-toolbar">
+        <span id="notif-status-sync" class="sub-text" style="font-size:12px;">Pemantauan otomatis aktif tiap 15 detik</span>
+        <button type="button" id="btn-refresh-notif" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
+      </div>
+      <div id="notif-list-container" class="notif-list">
+        <div class="sub-text text-center" style="padding:16px;">Belum ada pelanggaran tercatat.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-tandai-baca-notif" class="btn btn-light-border" style="flex:1;">Tandai Dibaca</button>
+        <button type="button" id="btn-ok-notif" class="btn btn-primary" style="flex:1;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WADAH TOAST NOTIFIKASI REAL-TIME AKUN GURU -->
+  <div id="toast-notif-container" class="toast-notif-container" aria-live="assertive"></div>
+
+  <!-- AREA KHUSUS CETAK / UNDUH PDF (TERSEMBUNYI DI LAYAR, TAMPIL SAAT PRINT) -->
+  <div id="print-area" class="print-only"></div>
+
+  <audio id="global-audio" preload="none"></audio>
+
+  <script>
+    function toggleSandi() {
+      const inputPass = document.getElementById("input-password");
+      const btnPass = document.getElementById("btn-toggle-pass");
+      if (!inputPass || !btnPass) return;
+
+      if (inputPass.type === "password") {
+        inputPass.type = "text";
+        btnPass.textContent = "Sembunyikan";
+        btnPass.setAttribute("aria-label", "Sembunyikan Sandi");
+      } else {
+        inputPass.type = "password";
+        btnPass.textContent = "Tampilkan";
+        btnPass.setAttribute("aria-label", "Tampilkan Sandi");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.UBT_ACCESS_BLOCKED) return;
+      const isLpk = Boolean(window.IS_LPK_MODE);
+
+      if (isLpk) {
+        document.body.classList.add("mode-lpk");
+        const logoEl = document.getElementById("login-logo-img");
+        const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
+        const titleEl = document.getElementById("login-app-title");
+        const dashBrandEl = document.getElementById("dash-brand-title");
+        const blokirNameEl = document.getElementById("blokir-app-name");
+
+        if (logoEl) {
+          logoEl.src = "img/logo_lpk.png";
+          logoEl.alt = "Logo LPK UBT";
+        }
+        if (appleIconEl) appleIconEl.href = "img/logo_lpk.png";
+        if (titleEl) titleEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
+        if (dashBrandEl) dashBrandEl.textContent = "LPK UBT";
+        if (blokirNameEl) blokirNameEl.textContent = "LPK BUSAN UBT EPS-TOPIK";
+        document.title = "LPK BUSAN UBT EPS-TOPIK";
+
+        const btnPembahasan = document.getElementById("btn-buka-pembahasan");
+        const boxPembahasan = document.getElementById("rev-pembahasan-box");
+        if (btnPembahasan) {
+          btnPembahasan.style.display = "none";
+          btnPembahasan.disabled = true;
+        }
+        if (boxPembahasan) {
+          boxPembahasan.style.display = "none";
+          boxPembahasan.classList.add("hidden");
+        }
+      } else {
+        document.body.classList.remove("mode-lpk");
+      }
+    });
+  </script>
+
+  <script src="js/jszip.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
