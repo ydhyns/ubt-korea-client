@@ -52,10 +52,12 @@
     }
 
     const isApkAndroid = typeof window.AndroidApp !== "undefined";
-    const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    const isStandalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     const isPreviewMode = params.get("preview") === "1";
 
     if (!isApkAndroid && !isStandalone && !isPreviewMode) {
+      window.UBT_ACCESS_BLOCKED = true;
       document.addEventListener("DOMContentLoaded", function() {
         if (window.IS_LPK_MODE) {
           const blokirEl = document.getElementById("blokir-app-name");
@@ -122,7 +124,12 @@
         <strong id="dash-brand-title">YSKR UBT</strong>
         <span id="dash-nama-siswa" class="sub-text">Peserta</span>
       </div>
-      <button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
+      <div class="topbar-actions">
+        <button type="button" id="btn-notif-dash" class="btn btn-sm btn-light-outline btn-notif-bell hidden" aria-label="Notifikasi Pelanggaran">
+          🔔 <span id="badge-notif-dash" class="notif-badge hidden">0</span>
+        </button>
+        <button type="button" id="btn-logout" class="btn btn-sm btn-light-outline">Logout</button>
+      </div>
     </header>
 
     <main class="container">
@@ -226,6 +233,7 @@
         <h2 id="hasil-nama-siswa" class="result-name">Nama Peserta</h2>
 
         <div id="hasil-status-badge" class="status-pill status-lulus">LULUS (≥ 80)</div>
+        <div id="hasil-pelanggaran-info" class="alert hidden" style="text-align:left;"></div>
 
         <div class="score-total-box">
           <div class="label-sm">Total Nilai Akhir</div>
@@ -329,7 +337,12 @@
         <strong>REKAP NILAI KELAS</strong>
         <span id="lap-info-role" class="sub-text">Pengajar / Admin</span>
       </div>
-      <button type="button" id="btn-tutup-laporan" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      <div class="topbar-actions">
+        <button type="button" id="btn-notif-lap" class="btn btn-sm btn-light-outline btn-notif-bell" aria-label="Notifikasi Pelanggaran">
+          🔔 <span id="badge-notif-lap" class="notif-badge hidden">0</span>
+        </button>
+        <button type="button" id="btn-tutup-laporan" class="btn btn-sm btn-light-outline">✕ Tutup</button>
+      </div>
     </header>
 
     <main class="container laporan-container">
@@ -359,10 +372,7 @@
           </label>
           <div class="print-btn-group">
             <button type="button" id="btn-cetak-lap-pdf" class="btn btn-sm btn-danger">
-              🖨 Cetak PDF
-            </button>
-            <button type="button" id="btn-cetak-lap-doc" class="btn btn-sm btn-accent">
-              📄 Unduh DOCX
+              🖨 Cetak / Unduh PDF
             </button>
           </div>
         </div>
@@ -380,6 +390,10 @@
         <div class="stat-box">
           <span class="label-sm">Lulus (≥80)</span>
           <strong id="lap-stat-lulus">0</strong>
+        </div>
+        <div class="stat-box stat-box-warn">
+          <span class="label-sm">Pelanggaran</span>
+          <strong id="lap-stat-pelanggaran">0</strong>
         </div>
       </div>
 
@@ -418,6 +432,7 @@
         <button type="button" id="btn-tutup-detail-jwb" class="btn-close">✕</button>
       </div>
       <div id="detail-jwb-meta" class="sub-text" style="margin-bottom:10px;"></div>
+      <div id="detail-jwb-pelanggaran" class="alert hidden" style="text-align:left;"></div>
       <div id="detail-jwb-grid" class="detail-jwb-grid"></div>
       <div class="modal-actions">
         <button type="button" id="btn-ok-detail-jwb" class="btn btn-primary btn-block">Tutup</button>
@@ -453,7 +468,33 @@
     </div>
   </div>
 
-  <!-- AREA KHUSUS CETAK PDF (TERSEMBUNYI DI LAYAR, TAMPIL SAAT PRINT) -->
+  <!-- =========================================================
+       MODAL: NOTIFIKASI PELANGGARAN SISWA (#modal-notif-pelanggaran)
+       ========================================================= -->
+  <div id="modal-notif-pelanggaran" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🔔 Notifikasi Pelanggaran Siswa</h3>
+        <button type="button" id="btn-tutup-notif" class="btn-close">✕</button>
+      </div>
+      <div class="notif-toolbar">
+        <span id="notif-status-sync" class="sub-text" style="font-size:12px;">Pemantauan otomatis aktif tiap 15 detik</span>
+        <button type="button" id="btn-refresh-notif" class="btn btn-sm btn-outline">↻ Muat Ulang</button>
+      </div>
+      <div id="notif-list-container" class="notif-list">
+        <div class="sub-text text-center" style="padding:16px;">Belum ada pelanggaran tercatat.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-tandai-baca-notif" class="btn btn-light-border" style="flex:1;">Tandai Dibaca</button>
+        <button type="button" id="btn-ok-notif" class="btn btn-primary" style="flex:1;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WADAH TOAST NOTIFIKASI REAL-TIME AKUN GURU -->
+  <div id="toast-notif-container" class="toast-notif-container" aria-live="assertive"></div>
+
+  <!-- AREA KHUSUS CETAK / UNDUH PDF (TERSEMBUNYI DI LAYAR, TAMPIL SAAT PRINT) -->
   <div id="print-area" class="print-only"></div>
 
   <audio id="global-audio" preload="none"></audio>
@@ -476,7 +517,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-      const isLpk = (localStorage.getItem("ubt_brand_mode") || "yskr") === "lpk";
+      if (window.UBT_ACCESS_BLOCKED) return;
+      const isLpk = Boolean(window.IS_LPK_MODE);
 
       if (isLpk) {
         document.body.classList.add("mode-lpk");
