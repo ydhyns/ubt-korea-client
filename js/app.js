@@ -138,7 +138,6 @@ function tandaiSudahTerkirimLokal(submissionId, kodeSet, status) {
       status: status || "sent",
       updated_at: Date.now()
     };
-    // Batasi ukuran log agar localStorage tetap ringan (simpan 100 entri terbaru)
     const keys = Object.keys(log);
     if (keys.length > 100) {
       keys
@@ -489,7 +488,6 @@ function pastikanSubmissionIdPayload(payload) {
   if (payload && payload.submission_id && String(payload.submission_id).trim() !== "") {
     return String(payload.submission_id).trim();
   }
-  // Kompatibel untuk item antrean lama yang belum memiliki submission_id
   const fp = bangunFingerprintNilai(payload);
   return `LEGACY-${buatHashHexPendek(fp).toUpperCase()}`;
 }
@@ -519,7 +517,6 @@ function deduplikasiAntrean(daftar) {
     const keySub = subId.toUpperCase();
 
     if (seenSubIds.has(keySub)) continue;
-    // Hindari duplikat identik tanpa ID berbeda di antrean
     if (subId.startsWith("LEGACY-") && seenFp.has(fp)) continue;
 
     seenSubIds.add(keySub);
@@ -921,7 +918,6 @@ async function bukaDashboard() {
     kelasRoleEl.innerText = kelasLabel ? `${roleLabel} • ${kelasLabel}` : roleLabel;
   }
 
-  // Tampilkan tombol Rekap Nilai Kelas & Lonceng Notifikasi khusus GURU / ADMIN_LPK / ADMIN
   const bolehGuru = isGuruOrAdmin();
   const panelGuru = document.getElementById("panel-guru-actions");
   if (panelGuru) {
@@ -941,7 +937,6 @@ async function bukaDashboard() {
   }
   await muatDaftarPaket();
 
-  // Auto-resume otomatis jika ada ujian yang terputus (khusus siswa)
   if (!isGuruOrAdmin()) {
     const daftarDiizinkan = currentUser.paket || [];
     const tersimpanKeys = await UBTStorage.daftarPaketTersimpan();
@@ -993,7 +988,6 @@ async function sinkronkanAntreanNilai() {
       }
 
       if (inFlightSubmissionIds.has(subId.toUpperCase())) {
-        // Sedang dikirim oleh proses lain (misal selesaikanUjian), jangan kirim ganda
         sisaGagal.push(itemAman);
         continue;
       }
@@ -1109,7 +1103,6 @@ function renderTombolPaket(kode, tersediaServer, sudahUnduh) {
     actBox.appendChild(btnMulai);
     actBox.appendChild(btnHapus);
 
-    // Tambah tombol Cetak / Unduh Soal Tipe 1 (PDF) khusus GURU / ADMIN_LPK
     if (isGuruOrAdmin() && printRow) {
       printRow.classList.remove("hidden");
 
@@ -1290,14 +1283,12 @@ function kelompokkanSoalDalamBagian(soalBagian) {
     }
   }
 
-  // 1. Grup eksplisit dari metadata JSON (jika ada)
   for (const idxs of mapGrupEksplisit.values()) {
     if (idxs.length >= 2 && idxs.length <= 6) {
       for (let k = 1; k < idxs.length; k++) union(idxs[0], idxs[k]);
     }
   }
 
-  // 2. Rentang nomor eksplisit di header seperti [39-40] atau [19~20]
   for (let i = 0; i < n; i++) {
     const s = soalBagian[i];
     const rentang = ekstrakRentangHeader(s.instruksi || "") || ekstrakRentangHeader(s.teks_soal || "");
@@ -1318,7 +1309,6 @@ function kelompokkanSoalDalamBagian(soalBagian) {
     }
   }
 
-  // 3. Soal yang berbagi file audio/gambar/bacaan panjang yang sama
   for (const peta of [mapAudio, mapGambar, mapTeksPanjang]) {
     for (const idxs of peta.values()) {
       if (idxs.length >= 2 && idxs.length <= 5) {
@@ -1327,7 +1317,6 @@ function kelompokkanSoalDalamBagian(soalBagian) {
     }
   }
 
-  // 4. Instruksi eksplisit multi-pertanyaan berurutan (contoh: Q39 & Q40 "하나의 이야기를 듣고 두 개의 질문에...")
   let i = 0;
   while (i < n) {
     const insNorm = stripTagHtml(soalBagian[i].instruksi || "").toLowerCase();
@@ -1339,7 +1328,6 @@ function kelompokkanSoalDalamBagian(soalBagian) {
       const jumlahBeruntun = j - i;
       if (jumlahBeruntun >= 2) {
         const ukuran = ukuranGrupDariInstruksi(insNorm);
-        // Bagi menjadi pasangan 2 (atau 3) jika ada lebih dari 1 pasang berturutan
         if (jumlahBeruntun <= ukuran) {
           for (let k = i + 1; k < j; k++) union(i, k);
         } else {
@@ -1355,7 +1343,6 @@ function kelompokkanSoalDalamBagian(soalBagian) {
     }
   }
 
-  // Susun blok atomik sesuai urutan kemunculan pertama agar urutan internal tetap terjaga
   const mapBlok = new Map();
   for (let idx = 0; idx < n; idx++) {
     const root = find(idx);
@@ -1373,7 +1360,6 @@ function kelompokkanSoalDalamBagian(soalBagian) {
 }
 
 function bangunUrutanSoalAman(daftarSoalRaw, mapSoalAsli, soalJson, tipeAktif, seedUrutan) {
-  // Urutan dasar kanonik (gunakan peta_tipe["1"] jika valid, lalu lengkapi nomor yang belum tercantum)
   const semuaIdValid = [];
   const sudahAda = new Set();
 
@@ -1413,7 +1399,6 @@ function bangunUrutanSoalAman(daftarSoalRaw, mapSoalAsli, soalJson, tipeAktif, s
     }
   }
 
-  // Mode AUTO_AMAN: pisah per bagian (Reading dulu, Listening kemudian), kunci grup berpasangan, acak blok atomik
   try {
     const urutanBagian = [];
     const petaBagian = new Map();
@@ -1433,7 +1418,6 @@ function bangunUrutanSoalAman(daftarSoalRaw, mapSoalAsli, soalJson, tipeAktif, s
       const soalBagian = petaBagian.get(kunciBagian);
       const daftarBlok = kelompokkanSoalDalamBagian(soalBagian);
 
-      // Pisahkan blok yang dikunci posisinya (jangan_acak/kunci_urutan) dan blok yang bebas diacak
       const blokTetap = [];
       const indeksBebas = [];
       const blokBebas = [];
@@ -1466,7 +1450,6 @@ function bangunUrutanSoalAman(daftarSoalRaw, mapSoalAsli, soalJson, tipeAktif, s
       }
     }
 
-    // Validasi integritas akhir: jumlah dan isi ID harus 100% utuh tanpa duplikasi
     const uniqueCheck = new Set(hasilFinal);
     if (hasilFinal.length === semuaIdValid.length && uniqueCheck.size === semuaIdValid.length) {
       return hasilFinal;
@@ -1481,38 +1464,30 @@ function bolehAcakOpsi(soal, opsiAsli, kunciAsli) {
   if (!Array.isArray(opsiAsli) || opsiAsli.length < 2) return false;
   if (kunciAsli < 0 || kunciAsli >= opsiAsli.length) return false;
 
-  // Aturan opt-out eksplisit per soal
   if (soal.acak_opsi === false || soal.jangan_acak_opsi === true) return false;
 
   const modeOpsi = String(soal.mode_opsi || "teks").trim().toLowerCase();
 
-  // Mode gabungan 1 audio utuh (semua opsi dibacakan berurutan di satu MP3) tidak boleh diacak
   if (modeOpsi === "audio_only") return false;
 
-  // Sub-klip audio_opsi sering berisi pelafalan nomor "1번/2번/3번/4번" sehingga default dikunci
   if (modeOpsi === "audio_opsi") {
     return soal.acak_opsi === true ? true : Boolean(KONFIG_ACAK.acak_opsi_audio);
   }
 
-  // Opsi gambar mengikuti sakelar KONFIG_ACAK.acak_opsi_gambar (ubah ke false jika gambar memuat label ①②③④)
   if (modeOpsi === "gambar") {
     return soal.acak_opsi === true ? true : Boolean(KONFIG_ACAK.acak_opsi_gambar);
   }
 
-  // Mode teks
   if (!KONFIG_ACAK.acak_opsi_teks && soal.acak_opsi !== true) return false;
 
   const teksBersih = opsiAsli.map((t) => stripTagHtml(t));
 
-  // 1. Kunci jika seluruh opsi hanyalah penanda ①②③④ / 1-4 / A-D (opsi asli menyatu di gambar soal)
   const semuaPlaceholder = teksBersih.every((t) => /^[①②③④⑤⑥⑦⑧⑨⑩1-9A-Da-d가-라]\.?$/.test(t));
   if (semuaPlaceholder) return false;
 
-  // 2. Kunci jika seluruh opsi diawali label nomor/huruf bawaan (contoh: "① ...", "1. ...", "A) ...")
   const semuaBerlabelUrut = teksBersih.every((t) => /^([①②③④⑤]|([1-4]|[A-Da-d])[\.\)]\s+)/.test(t));
   if (semuaBerlabelUrut) return false;
 
-  // 3. Kunci jika salah satu opsi merujuk ke urutan/gabungan opsi lain ("semua benar", "모두 맞", "①과 ②", dsb.)
   const polaRujukan = /(모두\s*(다\s*)?(맞|틀|정답|해당|옳|아닙)|모두가\s*(정답|맞|틀)|전부\s*(다\s*)?(맞|틀|정답|해당)|위의?\s*(내용|것|모두|보기)|위에\s*없|정답[이은]?\s*없|알맞은\s*것이\s*없|해당\s*사항이?\s*없|[①②③④⑤].{0,6}[①②③④⑤]|[1-4]\s*번\s*(과|와|및|,)|semua\s*(benar|salah|jawaban|di\s*atas)|di\s*atas\s*(benar|salah)|tidak\s*ada\s*(jawaban|yang\s*benar)|bukan\s*salah\s*satu|\b[a-d1-4]\s*dan\s*[a-d1-4]\b|all\s+of\s+the\s+above|none\s+of\s+the\s+above|both\s+[a-d1-4]\s+and\s+[a-d1-4])/i;
   if (teksBersih.some((t) => polaRujukan.test(t))) return false;
 
@@ -1575,7 +1550,6 @@ async function mulaiUjianDariLokal(kodeSet) {
     ? checkpoint.started_at
     : Date.now();
 
-  // Gunakan urutan dari checkpoint jika valid agar jawaban tersimpan tidak pernah tertukar
   let urutanId = [];
   if (checkpoint && Array.isArray(checkpoint.urutan_id_soal)) {
     const idUnikCp = [...new Set(checkpoint.urutan_id_soal.filter((id) => Boolean(mapSoalAsli[id])))];
@@ -1672,7 +1646,6 @@ async function mulaiUjianDariLokal(kodeSet) {
     selesai: false
   };
 
-  // Pengaman resume: jika checkpoint sudah mencapai batas pelanggaran maksimal, langsung akhiri ujian
   if (examState.pelanggaran_layar >= KONFIG_PELANGGARAN.batas_maksimal) {
     tampilkanModalAlert(
       `Ujian Dihentikan Otomatis (${examState.pelanggaran_layar} / ${KONFIG_PELANGGARAN.batas_maksimal})`,
@@ -1802,7 +1775,6 @@ function renderOpsiUjian(soal, idxSoal) {
       btnPilih.innerHTML = `<span class="opsi-num">${idxOpsi + 1}</span>`;
       btnPilih.onclick = () => pilihJawaban(idxSoal, idxOpsi);
 
-      // Kunci kuota audio berdasarkan indeks asli opsi agar tetap akurat
       const idxOpsiAsli = Array.isArray(soal.urutan_opsi) ? soal.urutan_opsi[idxOpsi] : idxOpsi;
       const kunciOpsiAud = `opsi_${soal.id_asli}_${idxOpsiAsli}`;
       const sudahPutar = (examState.audio_terpakai[kunciOpsiAud] || 0) >= examState.batas_putar;
@@ -1978,7 +1950,6 @@ function handlePelanggaranLayar(kodeJenis = "PINDAH_LAYAR", labelJenis = "Mening
   examState.riwayat_pelanggaran.push(entriPelanggaran);
   simpanCheckpointUjian();
 
-  // Kirim log pelanggaran ke server secara real-time (dengan antrean offline bila sinyal terputus)
   const payloadLog = {
     action: "lapor_pelanggaran",
     event_id: eventId,
@@ -2001,19 +1972,13 @@ function handlePelanggaranLayar(kodeJenis = "PINDAH_LAYAR", labelJenis = "Mening
   if (isSanksiAkhir) {
     tampilkanModalAlert(
       `Ujian Dihentikan Otomatis (${ke} / ${batas})`,
-      `Jenis: ${labelJenis}
-Sanksi: ${sanksiTeks}
-
-Anda telah mencapai batas pelanggaran. Jawaban Anda dikumpulkan secara otomatis dan tercatat di laporan pengajar.`
+      `Jenis: ${labelJenis}\nSanksi: ${sanksiTeks}\n\nAnda telah mencapai batas pelanggaran. Jawaban Anda dikumpulkan secara otomatis dan tercatat di laporan pengajar.`
     );
     selesaikanUjian(true, "PELANGGARAN_3X");
   } else {
     tampilkanModalAlert(
       `Peringatan Pelanggaran (${ke} / ${batas})`,
-      `Jenis: ${labelJenis}
-Sanksi: ${sanksiTeks}
-
-Dilarang meninggalkan layar ujian atau membuka aplikasi/notifikasi lain! Pada pelanggaran ke-${batas} ujian akan langsung dihentikan.`
+      `Jenis: ${labelJenis}\nSanksi: ${sanksiTeks}\n\nDilarang meninggalkan layar ujian atau membuka aplikasi/notifikasi lain! Pada pelanggaran ke-${batas} ujian akan langsung dihentikan.`
     );
   }
 }
@@ -2099,7 +2064,6 @@ function susunDetailJawabanString(soalList, jawabanSiswa) {
 }
 
 async function selesaikanUjian(otomatis, alasanSelesaiParam) {
-  // Pengaman lapis 1: kunci sinkron agar double-click / timer / pelanggaran tidak pernah berjalan ganda
   if (!examState || examState.selesai || isSubmittingUjian) return;
   isSubmittingUjian = true;
   examState.selesai = true;
@@ -2114,7 +2078,6 @@ async function selesaikanUjian(otomatis, alasanSelesaiParam) {
   const btnSelesai = document.getElementById("btn-selesai");
   if (btnSelesai) btnSelesai.disabled = true;
 
-  // Tutup modal konfirmasi hanya untuk submit manual (biarkan peringatan pelanggaran ke-3 tetap terlihat)
   if (!otomatis && alasanFinal === "NORMAL") {
     const modalAlert = document.getElementById("modal-alert");
     if (modalAlert) modalAlert.classList.add("hidden");
@@ -2232,17 +2195,14 @@ async function selesaikanUjian(otomatis, alasanSelesaiParam) {
 
   const syncInfo = document.getElementById("hasil-sync-info");
 
-  // Pengaman lapis 2: cek log lokal bila ID sesi ini sudah pernah berhasil tercatat
   if (sudahTercatatTerkirimLokal(submissionId)) {
     syncInfo.innerText = "✔ Nilai sesi ini sudah tercatat di server (duplikat dicegah).";
     isSubmittingUjian = false;
     return;
   }
 
-  // Sinkronkan antrean log pelanggaran yang mungkin masih tertunda saat offline
   sinkronkanAntreanPelanggaran();
 
-  // Simpan ke antrean lebih dulu (write-ahead) agar tidak hilang jika aplikasi tertutup saat proses kirim
   upsertAntreanNilai(payloadNilai);
   syncInfo.innerText = "Menyimpan hasil ke server...";
 
@@ -2318,7 +2278,6 @@ async function kirimSkorKeServer(payload) {
   const keyFlight = subId.toUpperCase();
   const payloadFinal = { ...payload, action: "submit_nilai", submission_id: subId };
 
-  // Pengaman lapis 3: cegah 2 request HTTP bersamaan untuk submission_id yang sama
   if (inFlightSubmissionIds.has(keyFlight)) {
     return {
       ok: false,
@@ -2333,7 +2292,6 @@ async function kirimSkorKeServer(payload) {
   try {
     const apiUrl = getApiUrl();
 
-    // Utamakan POST text/plain (tanpa CORS preflight di Apps Script & bebas batas panjang URL)
     try {
       const resPost = await fetchDenganTimeout(
         apiUrl,
@@ -2348,7 +2306,6 @@ async function kirimSkorKeServer(payload) {
       const dataPost = await resPost.json();
       return terjemahkanResponsSubmit(dataPost);
     } catch (errPost) {
-      // Fallback ke GET hanya jika URL cukup pendek (hilangkan JSON riwayat agar URL tidak membengkak)
       const payloadGet = { ...payloadFinal };
       delete payloadGet.riwayat_pelanggaran_json;
       const params = new URLSearchParams(payloadGet).toString();
@@ -2493,7 +2450,7 @@ async function mulaiReviewTipe1(kodeSet) {
     };
   });
 
-  const bolehKunci = isGuruOnly(); // GURU = true, ADMIN_LPK / ADMIN = false
+  const bolehKunci = isGuruOnly();
   reviewState = {
     kode_set: kodeSet,
     soal_list: daftarSoalReview,
@@ -2815,7 +2772,6 @@ function tampilkanToastPelanggaran(ev) {
   };
 
   container.prepend(toast);
-  // Batasi maksimal 4 toast aktif agar layar HP tidak tertutup penuh
   while (container.children.length > 4) {
     container.lastElementChild.remove();
   }
@@ -2846,7 +2802,7 @@ async function cekNotifikasiPelanggaranGuru(isManual) {
     const toastedSet = ambilSetNotifLokal("toasted");
     const readSet = ambilSetNotifLokal("read");
     const serverMs = Number(data.waktu_server_ms) || Date.now();
-    const batasBaruPertamaMs = 30 * 60 * 1000; // 30 menit terakhir saat login pertama
+    const batasBaruPertamaMs = 30 * 60 * 1000;
 
     const belumDitoast = daftar.filter((ev) => ev.event_id && !toastedSet.has(ev.event_id));
     let adaToastBaru = false;
@@ -2857,7 +2813,6 @@ async function cekNotifikasiPelanggaranGuru(isManual) {
         ? belumDitoast.filter((ev) => ev.waktu_ms > 0 && (serverMs - ev.waktu_ms) <= batasBaruPertamaMs)
         : belumDitoast;
 
-      // Urutkan kronologis lama -> baru agar toast muncul berurutan 1, 2, 3
       const urut = [...targetToast].reverse();
       if (urut.length > 3 && !notifFirstLoadDone) {
         tampilkanToastPelanggaran({
@@ -2995,7 +2950,6 @@ async function muatDataLaporan() {
       throw new Error(data.message || "Gagal mengambil data laporan.");
     }
 
-    // Perbarui opsi dropdown filter tanpa duplikasi ALL dan tanpa menghilangkan pilihan aktif
     if (selKelas && Array.isArray(data.daftar_kelas)) {
       const prevK = selKelas.value;
       const kelasUnik = [...new Set(
@@ -3035,7 +2989,6 @@ async function muatDataLaporan() {
       : (Array.isArray(data.data) ? data.data : []);
     laporanDataCache = rows;
 
-    // Hitung statistik ringkas (aman terhadap format desimal koma seperti "22,5")
     const totalUjian = rows.length;
     const sumSkor = rows.reduce((acc, r) => acc + parseSkor(r.total_skor), 0);
     const rata = totalUjian > 0 ? (Math.round((sumSkor / totalUjian) * 10) / 10) : 0;
@@ -3274,6 +3227,18 @@ function bangunHtmlLaporanCetak() {
   `;
 }
 
+function cetakAtauUnduhPdf(namaDokumen) {
+  const judul = String(namaDokumen || "Dokumen_UBT")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, "_");
+
+  if (window.AndroidApp && typeof window.AndroidApp.cetakPdf === "function") {
+    window.AndroidApp.cetakPdf(judul);
+  } else {
+    window.print();
+  }
+}
+
 function cetakLaporanPDF() {
   if (!currentUser || !laporanDataCache.length) {
     tampilkanModalAlert("Info", "Tidak ada data laporan untuk dicetak atau diunduh ke PDF.");
@@ -3282,7 +3247,13 @@ function cetakLaporanPDF() {
   const printArea = document.getElementById("print-area");
   if (!printArea) return;
   printArea.innerHTML = bangunHtmlLaporanCetak();
-  window.print();
+
+  const selKelas = document.getElementById("filter-lap-kelas");
+  const selPaket = document.getElementById("filter-lap-paket");
+  const labelKelas = selKelas ? selKelas.value : "ALL";
+  const labelPaket = selPaket ? selPaket.value : "ALL";
+
+  cetakAtauUnduhPdf(`Rekap_Nilai_${labelKelas}_${labelPaket}`);
 }
 
 /* =========================================================
@@ -3407,7 +3378,7 @@ async function cetakSoalTipe1(kodeSet, btnTrigger) {
     if (!printArea) return;
     printArea.innerHTML = headerHtml;
     await tungguGambarSiap(printArea);
-    window.print();
+    cetakAtauUnduhPdf(`Soal_${kodeSet}_Tipe1`);
   } catch (err) {
     tampilkanModalAlert("Gagal Menyiapkan PDF", err.message || "Terjadi kesalahan saat memproses soal.");
   } finally {
