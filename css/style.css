@@ -1,5 +1,7 @@
 /* =========================================================
    VARIABEL TEMA: OFFICIAL UBT NAVY & COOL SLATE
+   Versi 3: Fix Closing Brace, Landscape Pelanggaran Grid,
+            Susunan Alert Peringatan & Kelas Filter Laporan
    ========================================================= */
 :root {
   --bg-page: #F1F5F9;
@@ -45,6 +47,10 @@ u {
 
 .hidden {
   display: none !important;
+}
+
+.view.active {
+  display: block;
 }
 
 .print-only {
@@ -199,6 +205,14 @@ body.mode-lpk #rev-pembahasan-box {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* Susun baris Sanksi & Jenis pelanggaran atas-bawah (konsisten 1x/2x maupun 3x) */
+#hasil-pelanggaran-info.alert-warning,
+#detail-jwb-pelanggaran.alert-warning,
+#hasil-pelanggaran-info.alert-danger,
+#detail-jwb-pelanggaran.alert-danger {
+  display: block;
 }
 
 .alert-success {
@@ -542,6 +556,7 @@ body.mode-lpk #rev-pembahasan-box {
 .soal-gambar-wrap {
   text-align: center;
   margin: 10px 0;
+  cursor: zoom-in;
 }
 
 .soal-gambar-wrap img {
@@ -551,6 +566,14 @@ body.mode-lpk #rev-pembahasan-box {
   border: 1px solid var(--border-color);
   object-fit: contain;
   background: #FFFFFF;
+}
+
+.soal-gambar-wrap::after {
+  content: "🔍 Ketuk gambar untuk memperbesar";
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
 
 .audio-player-box {
@@ -627,6 +650,7 @@ body.mode-lpk #rev-pembahasan-box {
 }
 
 .opsi-card-img {
+  position: relative;
   border: 2px solid var(--border-color);
   border-radius: 10px;
   padding: 8px;
@@ -858,6 +882,10 @@ body.mode-lpk #rev-pembahasan-box {
   max-width: 860px;
 }
 
+.laporan-filter-card {
+  padding: 14px;
+}
+
 .filter-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -919,6 +947,10 @@ body.mode-lpk #rev-pembahasan-box {
 .stat-box strong {
   font-size: 18px;
   color: var(--primary);
+}
+
+.stat-box-warn strong {
+  color: #B45309;
 }
 
 .table-responsive {
@@ -1015,6 +1047,10 @@ body.mode-lpk #rev-pembahasan-box {
   z-index: 110;
 }
 
+#modal-notif-pelanggaran {
+  z-index: 115;
+}
+
 #modal-alert {
   z-index: 120;
 }
@@ -1109,22 +1145,6 @@ body.mode-lpk #rev-pembahasan-box {
 /* =========================================================
    FITUR ZOOM GAMBAR SOAL & OPSI (#modal-zoom)
    ========================================================= */
-.soal-gambar-wrap {
-  cursor: zoom-in;
-}
-
-.soal-gambar-wrap::after {
-  content: "🔍 Ketuk gambar untuk memperbesar";
-  display: block;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-.opsi-card-img {
-  position: relative;
-}
-
 .btn-zoom-opsi {
   position: absolute;
   top: 6px;
@@ -1182,6 +1202,197 @@ body.mode-lpk #rev-pembahasan-box {
   max-width: none;
   max-height: none;
   cursor: zoom-out;
+}
+
+/* =========================================================
+   NOTIFIKASI PELANGGARAN GURU, TOAST & BADGE SANKSI
+   ========================================================= */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-notif-bell {
+  position: relative;
+  padding: 6px 10px;
+}
+
+.notif-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--danger);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  margin-left: 2px;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.badge-pel-ok {
+  background: var(--success-bg);
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+
+.badge-pel-warn {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}
+
+.badge-pel-danger {
+  background: var(--danger-bg);
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+}
+
+.pel-detail-text {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.3;
+  max-width: 190px;
+}
+
+.notif-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.notif-item {
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #F59E0B;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+}
+
+.notif-item-warn {
+  border-left-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+.notif-item-danger {
+  border-left-color: var(--danger);
+  background: #FEF2F2;
+}
+
+.notif-item-unread {
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.notif-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.toast-notif-container {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  max-width: 390px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 140;
+  pointer-events: none;
+}
+
+.toast-notif {
+  pointer-events: auto;
+  background: #FFFFFF;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid #F59E0B;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  cursor: pointer;
+  animation: slideInToast 0.22s ease-out;
+}
+
+.toast-warn {
+  border-left-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+.toast-danger {
+  border-left-color: var(--danger);
+  background: #FEF2F2;
+}
+
+.toast-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.toast-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.toast-body {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+@keyframes slideInToast {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* =========================================================
@@ -1371,6 +1582,12 @@ body.mode-lpk #rev-pembahasan-box {
     font-size: 13px;
   }
 
+  #hasil-pelanggaran-info {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-bottom: 0;
+  }
+
   #view-review {
     height: 100vh;
     display: flex;
@@ -1454,7 +1671,10 @@ body.mode-lpk #rev-pembahasan-box {
   .view,
   .modal,
   #global-audio,
-  #layar-blokir {
+  #layar-blokir,
+  .toast-notif-container,
+  #modal-notif-pelanggaran,
+  .btn-notif-bell {
     display: none !important;
   }
 
@@ -1579,212 +1799,5 @@ body.mode-lpk #rev-pembahasan-box {
     object-fit: contain;
     display: block;
     margin-top: 2px;
-  }
-}
-
-/* =========================================================
-   NOTIFIKASI PELANGGARAN GURU, TOAST & BADGE SANKSI
-   ========================================================= */
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-notif-bell {
-  position: relative;
-  padding: 6px 10px;
-}
-
-.notif-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 99px;
-  background: var(--danger);
-  color: #FFFFFF;
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-  margin-left: 2px;
-  box-shadow: 0 0 0 2px var(--primary);
-}
-
-.stat-box-warn strong {
-  color: #B45309;
-}
-
-.badge-pel-ok {
-  background: var(--success-bg);
-  color: #166534;
-  border: 1px solid #86EFAC;
-}
-
-.badge-pel-warn {
-  background: #FEF3C7;
-  color: #92400E;
-  border: 1px solid #F59E0B;
-}
-
-.badge-pel-danger {
-  background: var(--danger-bg);
-  color: #991B1B;
-  border: 1px solid #FCA5A5;
-}
-
-.pel-detail-text {
-  display: block;
-  font-size: 10.5px;
-  color: var(--text-muted);
-  margin-top: 3px;
-  line-height: 1.3;
-  max-width: 190px;
-}
-
-#modal-notif-pelanggaran {
-  z-index: 115;
-}
-
-.notif-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.notif-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 55vh;
-  overflow-y: auto;
-}
-
-.notif-item {
-  border: 1px solid var(--border-color);
-  border-left: 4px solid #F59E0B;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: var(--bg-subtle);
-  font-size: 12.5px;
-}
-
-.notif-item-warn {
-  border-left-color: #F59E0B;
-  background: #FFFBEB;
-}
-
-.notif-item-danger {
-  border-left-color: var(--danger);
-  background: #FEF2F2;
-}
-
-.notif-item-unread {
-  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.25);
-}
-
-.notif-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.notif-meta {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-.toast-notif-container {
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  left: 12px;
-  max-width: 390px;
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 140;
-  pointer-events: none;
-}
-
-.toast-notif {
-  pointer-events: auto;
-  background: #FFFFFF;
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-  border-left: 5px solid #F59E0B;
-  border-radius: 10px;
-  padding: 10px 12px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
-  cursor: pointer;
-  animation: slideInToast 0.22s ease-out;
-}
-
-.toast-warn {
-  border-left-color: #F59E0B;
-  background: #FFFBEB;
-}
-
-.toast-danger {
-  border-left-color: var(--danger);
-  background: #FEF2F2;
-}
-
-.toast-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-
-.toast-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.toast-body {
-  font-size: 12px;
-  line-height: 1.4;
-  color: #334155;
-}
-
-.toast-close {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 2px;
-}
-
-@keyframes slideInToast {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media print {
-  .toast-notif-container,
-  #modal-notif-pelanggaran,
-  .btn-notif-bell {
-    display: none !important;
   }
 }
